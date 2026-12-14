@@ -585,7 +585,7 @@ requestAnimationFrame(f);
 });
 state.spinning=false;$('#stage').classList.remove('spinning');$('#stage').classList.add('won');
 wheel.querySelector(`.seg[data-i="${idx}"]`).classList.add('win','revealed');
-for(let k=1;k<N;k++){const j=(idx+(k%2?1:-1)*Math.ceil(k/2)+N)%N;revT.push(setTimeout(()=>{wheel.querySelector(`.seg[data-i="${j}"]`).classList.add('revealed');tone(900+k*60,.06,'triangle',.04)},700+k*90))}
+/* Only the winning slice is revealed; every other slice keeps its ? hidden (Neil, 10 Dec) */
 fanfare();confettiBurst(1);
 setStep(2);
 state.result=res;
