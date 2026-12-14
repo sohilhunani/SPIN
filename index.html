@@ -249,6 +249,28 @@ footer nav a:hover{color:var(--yellow)}
 .toast.show{translate:-50% 0;visibility:visible}
 .reveal{opacity:0;translate:0 30px;transition:opacity .7s,translate .7s var(--ease)}
 .reveal.in{opacity:1;translate:0 0}
+/* 14 Dec: request a code, terms tick box */
+.reqrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 10px 10px 14px;background:var(--yellow-l);border:2px solid var(--ink);border-radius:16px;font-size:.88rem;font-weight:600}
+.codecard .reqrow .btn{margin-top:0}
+.agree{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px 14px;background:var(--lav);border:2px solid var(--ink);border-radius:16px;font-size:.9rem;line-height:1.45;cursor:pointer;text-align:left;transition:background .2s}
+.agree input{appearance:none;-webkit-appearance:none;width:24px;height:24px;flex:none;border:2.5px solid var(--ink);border-radius:8px;background:#fff;display:grid;place-items:center;margin-top:-1px;cursor:pointer}
+.agree input:checked{background:var(--mint)}
+.agree input:checked::after{content:"";width:6px;height:11px;border:solid var(--ink);border-width:0 3px 3px 0;rotate:45deg;translate:0 -2px}
+.agree input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.agree a{font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--violet-d)}
+.agree.need{animation:shake .45s;background:var(--coral-l)}
+.codecard label.agree{display:flex;font:500 .9rem/1.45 var(--sans);margin-bottom:0}
+.modal .form-m{text-align:left}
+.modal .form-m .kicker,.modal .form-m h3,.modal .form-m .desc{text-align:center;display:block}
+.modal .form-m .kicker{width:max-content;margin:0 auto}
+.modal .fl{display:block;font:700 .86rem/1 var(--sans);margin:14px 0 7px}
+.modal .in{width:100%;font:500 1rem var(--sans);color:var(--ink);padding:12px 14px;border:var(--bw) solid var(--ink);border-radius:14px;background:var(--lav);outline:0;resize:vertical}
+.modal .in:focus{background:#fff;box-shadow:0 0 0 4px var(--violet-l)}
+.legal-body{text-align:left;max-height:min(52vh,460px);overflow:auto;margin-top:16px;padding:4px 4px 4px 0;font-size:.92rem;color:var(--ink-2)}
+.legal-body h4{font:800 1.45rem/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);margin-bottom:10px}
+.legal-body h5{font:800 1.02rem/1.2 var(--display);color:var(--ink);margin:16px 0 6px}
+.legal-body p{margin-bottom:8px}
+.legal-body ul{padding-left:20px;margin-bottom:8px}
 @media (max-width:1060px){
 .grid{grid-template-columns:repeat(3,1fr)}
 }
@@ -320,11 +342,13 @@ h1{margin-top:0}
 <button class="btn btn--coral btn--block" id="unlockBtn" type="submit"><span id="unlockTxt">Unlock my spin</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <p class="note"><span data-i="info"></span><span><b>One-time code.</b> Most codes give one spin. Some give two: a second spin replaces your first prize, so you choose which to keep.</span></p>
 <div class="trust"><span><span data-i="shield"></span>Protected by bot verification</span><span><span data-i="lock"></span>Secure &amp; private</span><span><span data-i="check"></span>Every spin wins</span></div>
+<div class="reqrow"><span>No code yet?</span><button type="button" class="btn btn--sm btn--yellow" id="reqBtn"><span data-i="mail"></span>Request a code</button></div>
 </form>
 <div class="welcome" id="welcome">
 <div class="hi"><span class="tick" data-i="check"></span><div><small>Code verified</small><h3 id="welcomeName">Welcome, Sarah!</h3></div></div>
 <p id="welcomeMsg"></p>
 <div class="spinsleft" id="spinsLeft"></div>
+<label class="agree" id="agree"><input type="checkbox" id="agreeChk"><span>I agree to the <a href="#" data-legal="terms">Terms &amp; Conditions</a> and <a href="#" data-legal="rules">Prize Rules</a>.</span></label>
 <div class="row">
 <button class="btn btn--coral" id="spinBtn2"><span data-i="refresh"></span>Spin the wheel</button>
 <button class="link" id="otherCode" type="button">Use another code</button>
@@ -358,7 +382,7 @@ h1{margin-top:0}
 <div class="wrap">
 <div class="sechead reveal">
 <div><span class="eyebrow">Prizes &amp; odds</span><h2>Every slice is a <u>prize</u>. No blanks, no “try again”.</h2></div>
-<div><span class="odds"><b>1 in 12</b>Equal sections, every spin wins</span><p style="margin-top:18px">Your result is decided and recorded the moment you spin, before the wheel even moves.</p></div>
+<div><span class="odds" id="oddsTag"><b>1 in 12</b>Equal sections, every spin wins</span><p style="margin-top:18px">Your result is decided and recorded the moment you spin, before the wheel even moves.</p></div>
 </div>
 <div class="grid" id="grid"></div>
 </div>
@@ -381,10 +405,10 @@ h1{margin-top:0}
 <div class="wrap faq">
 <div class="reveal"><span class="eyebrow">Good to know</span><h2>Questions, answered.</h2></div>
 <div>
-<details class="reveal" open><summary>Does every spin really win?<span class="pm" data-i="plus"></span></summary><p>Yes. All 12 sections on the wheel are prizes, each with an equal 1 in 12 chance. There are no empty slices.</p></details>
+<details class="reveal" open><summary>Does every spin really win?<span class="pm" data-i="plus"></span></summary><p id="faqOdds">Yes. All 12 sections on the wheel are prizes, each with an equal 1 in 12 chance. There are no empty slices.</p></details>
 <details class="reveal"><summary>How do two-spin codes work?<span class="pm" data-i="plus"></span></summary><p>After your first spin you can accept that prize, or use your second spin. A second spin replaces your first prize, and your second prize is final, so choose wisely.</p></details>
 <details class="reveal"><summary>How do I receive my prize?<span class="pm" data-i="plus"></span></summary><p>Once you accept, you'll get a reference number and a confirmation email with your claiming instructions. VTH is notified and will be in touch to arrange it.</p></details>
-<details class="reveal"><summary>My code isn't working. What now?<span class="pm" data-i="plus"></span></summary><p>Check the code matches the format VTH-XXXX-XXXX. Each code works once. If you're still stuck, reply to your VTH advisor and they'll help.</p></details>
+<details class="reveal"><summary>My code isn't working. What now?<span class="pm" data-i="plus"></span></summary><p>Check the code matches the format VTH-XXXX-XXXX. Each code works once. If you're still stuck, reply to your VTH advisor, or press <b>Request a code</b> under the code box and the team will email you one.</p></details>
 </div>
 </div>
 </section>
@@ -393,14 +417,14 @@ h1{margin-top:0}
 <footer>
 <div class="wrap">
 <img src="/vth-logo.svg" class="flogo" alt="Vocational Training Hub">
-<nav><span>© Vocational Training Hub</span><a href="#">Terms &amp; Conditions</a><a href="#">Privacy Notice</a><a href="#">Prize Rules</a></nav>
+<nav><span>© Vocational Training Hub</span><a href="#" data-legal="terms">Terms &amp; Conditions</a><a href="#" data-legal="privacy">Privacy Notice</a><a href="#" data-legal="rules">Prize Rules</a></nav>
 </div>
 </footer>
 <div class="overlay" id="overlay"><div class="card modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <canvas id="confetti"></canvas>
 <div class="toast" id="toast"></div>
 <script>
-const PRIZES=[
+let PRIZES=[
 {id:1,label:"£10|Credit",name:"£10 Learning Credit",desc:"£10 credited towards any VTH course or session.",icon:"coins"},
 {id:2,label:"Free 1:1|Coaching",name:"Free 1:1 Coaching Session",desc:"A complimentary 45-minute one-to-one coaching call.",icon:"user"},
 {id:3,label:"5% Off|Next course",name:"5% Off Your Next Course",desc:"5% discount applied to your next course booking.",icon:"percent"},
@@ -430,6 +454,7 @@ video:'<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="
 award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
 crown:'<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
 armchair:'<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/>',
+ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
 key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
 lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
@@ -449,6 +474,19 @@ mute:'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>'
 const svg=(n,sw=2.2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('beforeend',svg(e.dataset.i,e.classList.contains('tick')?3:2.2)));
 const $=s=>document.querySelector(s);
+/* Shared demo store: the staff portal saves prize order, names, odds and legal text here; spin requests are saved here for the staff portal. */
+const STORE='vthSpinDemo';
+const getStore=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(_){return{}}};
+const setStore=patch=>{try{localStorage.setItem(STORE,JSON.stringify(Object.assign(getStore(),patch)))}catch(_){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const twoLine=n=>{const w=String(n).split(' ');const k=Math.ceil(w.length/2);return w.slice(0,k).join(' ')+'|'+w.slice(k).join(' ')};
+(function(){const s=getStore();if(Array.isArray(s.prizes)&&s.prizes.length===12)PRIZES=s.prizes.map((p,i)=>({id:i+1,label:twoLine(p.name),name:String(p.name||''),desc:String(p.desc||''),icon:I[p.icon]?p.icon:'gift',w:Math.max(0,+p.w||0)}))})();
+PRIZES.forEach(p=>{if(p.w==null)p.w=1});
+const TOTW=PRIZES.reduce((t,p)=>t+p.w,0)||1;
+const pctOf=p=>p.w/TOTW*100;
+const fmtPct=v=>(Math.round(v*100)/100).toFixed(2).replace(/\.?0+$/,'')+'%';
+const EQUAL=PRIZES.every(p=>p.w===PRIZES[0].w);
+const fsz=(t,max)=>Math.max(10,Math.min(max,Math.floor(175/Math.max(1,String(t).length))));
 const N=PRIZES.length, STEP=360/N;
 const colorOf=i=>SEG[i%SEG.length];
 (function buildWheel(){
@@ -468,15 +506,16 @@ h+=`<g class="seg" data-i="${i}"><path class="slice" d="M300 300L${x0} ${y0}A${R
 <g class="rv">
 <circle cx="300" cy="${300-R+112}" r="20" fill="#fff" stroke="#17142B" stroke-width="2.5"/>
 <g transform="translate(288 ${300-R+100})" stroke="#17142B" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[p.icon]}</g>
-<text x="300" y="${300-R+56}" text-anchor="middle" font-family="Bricolage Grotesque, Onest, sans-serif" font-weight="800" font-size="19" letter-spacing="-.3">${l1}</text>
-<text x="300" y="${300-R+75}" text-anchor="middle" font-family="Onest, sans-serif" font-weight="600" font-size="13">${l2}</text>
+<text x="300" y="${300-R+56}" text-anchor="middle" font-family="Bricolage Grotesque, Onest, sans-serif" font-weight="800" font-size="${fsz(l1,19)}" letter-spacing="-.3">${esc(l1)}</text>
+<text x="300" y="${300-R+75}" text-anchor="middle" font-family="Onest, sans-serif" font-weight="600" font-size="${fsz(l2,13)}">${esc(l2)}</text>
 </g></g></g>`;
 });
 for(let i=0;i<N;i++){const[x,y]=pt(R-3,i*STEP+STEP/2);h+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="#17142B" stroke-width="2.5"/>`}
 h+=`<circle cx="300" cy="300" r="${R}" fill="none" stroke="#17142B" stroke-width="4"/>`;
 W.innerHTML=h;
 })();
-$('#grid').innerHTML=PRIZES.map((p,i)=>{const[fc,tc]=colorOf(i);return `<button class="prize reveal" data-i="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="ic" style="background:${fc};color:${tc}">${svg(p.icon)}</span><h4>${p.name}</h4><p>${p.desc}</p></button>`}).join('');
+$('#grid').innerHTML=PRIZES.map((p,i)=>{const[fc,tc]=colorOf(i);return `<button class="prize reveal" data-i="${i}"><span class="num">${String(i+1).padStart(2,'0')}</span><span class="ic" style="background:${fc};color:${tc}">${svg(p.icon)}</span><h4>${esc(p.name)}</h4><p>${esc(p.desc)}</p></button>`}).join('');
+if(!EQUAL){$('#oddsTag').innerHTML='<b>Every spin wins</b>Tap a prize to see its chance';$('#faqOdds').textContent='Yes. All 12 sections on the wheel are prizes. VTH sets the chance of each prize; tap any prize in the list to see its chance. There are no empty slices.'}
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.prize');if(b)peek(+b.dataset.i)});
 let AC=null,soundOn=true;
 const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
@@ -496,7 +535,8 @@ return {firstName:'Sarah',spins:code.endsWith('2')?2:1};
 }
 async function apiSpin(){
 await fakeDelay(250);
-return {reward:PRIZES[Math.floor(Math.random()*N)],ref:genRef(),canRespin:state.used+1<state.spins,final:state.used+1>=state.spins};
+let r=Math.random()*TOTW,k=0;for(;k<N-1;k++){r-=PRIZES[k].w;if(r<0)break}
+return {reward:PRIZES[k],ref:genRef(),canRespin:state.used+1<state.spins,final:state.used+1>=state.spins};
 }
 const input=$('#code');
 input.addEventListener('input',()=>{
@@ -514,7 +554,7 @@ if(!code)return showErr('Pop your one-time code in first.');
 const b=$('#unlockBtn');b.disabled=true;$('#unlockTxt').textContent='Checking your code…';
 try{
 const r=await apiCheck(code);
-Object.assign(state,{code,spins:r.spins,used:0,first:null,name:r.firstName});
+Object.assign(state,{code,spins:r.spins,used:0,first:null,name:r.firstName});$('#agreeChk').checked=false;
 unlock();
 }catch(m){showErr(m)}
 b.disabled=false;$('#unlockTxt').textContent='Unlock my spin';
@@ -527,8 +567,8 @@ function unlock(){
 $('#codecard').classList.add('unlocked');
 $('#welcomeName').textContent=`Welcome, ${state.name}!`;
 $('#welcomeMsg').innerHTML=state.spins>1
-?`Lucky you, this code has <b>two spins</b>. Spin once, then keep that prize or gamble on a second spin. The second spin replaces the first and is final.`
-:`Your wheel is unlocked. This is your one and only spin for code <b>${state.code}</b>. Hit the glowing <b>SPIN</b> button in the centre. Good luck!`;
+?`Lucky you, this code has <b>two spins</b>. Spin once, then keep that prize or gamble on a second spin. The second spin replaces the first and is final. Tick the box below to agree to the terms first.`
+:`Your wheel is unlocked. This is your one and only spin for code <b>${state.code}</b>. Tick the box below to agree to the terms, then hit the glowing <b>SPIN</b> button. Good luck!`;
 renderTokens();setStep(1);
 $('#stage').classList.add('ready');$('#hub').disabled=false;
 $('#caption').innerHTML=`<b>Fingers crossed, ${state.name}.</b> Your result is decided and recorded the moment you spin.`;
@@ -536,7 +576,10 @@ confettiBurst(.35);tone(880,.12,'triangle',.08);tone(1320,.2,'triangle',.08,.1);
 if(innerWidth<960)$('#stage').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('#otherCode').onclick=reset;
+function needAgree(){const a=$('#agree');a.classList.remove('need');void a.offsetWidth;a.classList.add('need');$('#caption').innerHTML='<b>One more step:</b> tick the box to agree to the Terms &amp; Conditions, then spin.';if(innerWidth<960)a.scrollIntoView({behavior:'smooth',block:'center'});toast('Please agree to the Terms & Conditions first')}
+$('#agreeChk').onchange=()=>{if($('#agreeChk').checked){$('#agree').classList.remove('need');if(!state.used)$('#caption').innerHTML=`<b>Fingers crossed, ${esc(state.name)}.</b> Your result is decided and recorded the moment you spin.`}};
 function reset(){
+$('#agreeChk').checked=false;$('#agree').classList.remove('need');
 $('#codecard').classList.remove('unlocked');$('#stage').classList.remove('ready','won');$('#hub').disabled=true;
 input.value='';setStep(0);state.code=null;
 revT.forEach(clearTimeout);document.querySelectorAll('#wheel .seg').forEach(s=>s.classList.remove('win','revealed'));
@@ -557,6 +600,7 @@ pointerLoop();
 const easeOut=t=>1-Math.pow(1-t,4.2);
 async function spin(){
 if(state.spinning||!state.code||state.used>=state.spins)return;
+if(!$('#agreeChk').checked){needAgree();return}
 state.spinning=true;$('#hub').disabled=true;
 if(AC&&AC.state==='suspended')AC.resume();
 revT.forEach(clearTimeout);revT=[];document.querySelectorAll('#wheel .seg').forEach(s=>s.classList.remove('win','revealed'));
@@ -599,17 +643,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 const medal=(p,i)=>{const[fc,tc]=colorOf(i);return `<div class="medal" style="background:${fc};color:${tc}">${svg(p.icon,2)}</div>`};
 function peek(i){
 const p=PRIZES[i];
-openModal(`<div style="height:60px"></div>${medal(p,i)}<span class="kicker" style="background:var(--lav-2)">Prize ${i+1} of 12</span><h3>${p.name}</h3><p class="desc">${p.desc}</p><p class="msg">Every section has an equal <b>1 in 12</b> chance.</p><div class="acts"><button class="btn btn--yellow" id="mOk">${state.code&&state.used<state.spins?'Back to the wheel':'Got it'}</button></div>`);
+openModal(`<div style="height:60px"></div>${medal(p,i)}<span class="kicker" style="background:var(--lav-2)">Prize ${i+1} of 12</span><h3>${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p><p class="msg">${EQUAL?'Every section has an equal <b>1 in 12</b> chance.':'This prize has a <b>'+fmtPct(pctOf(p))+'</b> chance on each spin.'}</p><div class="acts"><button class="btn btn--yellow" id="mOk">${state.code&&state.used<state.spins?'Back to the wheel':'Got it'}</button></div>`);
 $('#mOk').onclick=closeModal;
 }
 function showResult(res){
 const i=PRIZES.indexOf(res.reward),p=res.reward,two=state.spins>1;
 if(two&&state.used===1) state.first=res;
 const isSecond=two&&state.used===2;
-let body=`<div style="height:60px"></div>${medal(p,i)}<span class="kicker">${isSecond?'Second spin result':'You won!'}</span><h3>${isSecond?'New prize: ':''}${p.name}</h3><p class="desc">${p.desc}</p>`;
+let body=`<div style="height:60px"></div>${medal(p,i)}<span class="kicker">${isSecond?'Second spin result':'You won!'}</span><h3>${isSecond?'New prize: ':''}${esc(p.name)}</h3><p class="desc">${esc(p.desc)}</p>`;
 if(isSecond){
 const f=state.first.reward,fi=PRIZES.indexOf(f),[fc,tc]=colorOf(fi),[nc,nt]=colorOf(i);
-body+=`<div class="versus"><div class="pc old"><span class="ic" style="background:${fc};color:${tc}">${svg(f.icon)}</span>${f.name}</div><span class="vs">→</span><div class="pc"><span class="ic" style="background:${nc};color:${nt}">${svg(p.icon)}</span>${p.name}</div></div><p class="msg">Your second prize replaces the first and is <b>final</b>.</p>`;
+body+=`<div class="versus"><div class="pc old"><span class="ic" style="background:${fc};color:${tc}">${svg(f.icon)}</span>${esc(f.name)}</div><span class="vs">→</span><div class="pc"><span class="ic" style="background:${nc};color:${nt}">${svg(p.icon)}</span>${esc(p.name)}</div></div><p class="msg">Your second prize replaces the first and is <b>final</b>.</p>`;
 }
 if(res.canRespin){
 body+=`<p class="msg">Happy with this? <b>Accept it</b> and VTH will arrange it. Or take a chance on your second spin, which replaces this prize.</p><div class="acts"><button class="btn btn--coral" id="mAccept">${svg('check',3)}Accept this prize</button><button class="btn btn--white" id="mRespin">${svg('refresh')}Use my second spin</button></div>`;
@@ -626,13 +670,46 @@ await fakeDelay(700);
 const p=res.reward,i=PRIZES.indexOf(p);
 confettiBurst(1.3);fanfare();setStep(3);
 [...$('#steps').children].forEach(li=>{li.classList.remove('on');li.classList.add('done')});
-openModal(`<div style="height:60px"></div>${medal(p,i)}<span class="kicker">Reward recorded</span><h3>Congratulations, ${state.name}!</h3><p class="desc">Your <b style="color:var(--ink)">${p.name}</b> is confirmed.</p>
+openModal(`<div style="height:60px"></div>${medal(p,i)}<span class="kicker">Reward recorded</span><h3>Congratulations, ${state.name}!</h3><p class="desc">Your <b style="color:var(--ink)">${esc(p.name)}</b> is confirmed.</p>
 <div class="ref"><div><small>Your reference number</small><b id="refNo">${res.ref}</b></div><button class="btn btn--sm btn--yellow" id="copyRef">${svg('copy')}Copy</button></div>
 <p class="msg">${svg('mail').replace('<svg','<svg style="width:16px;height:16px;display:inline;vertical-align:-3px;margin-right:4px"')}A confirmation email is on its way to <b>s•••@example.com</b> with your claiming instructions.</p>
 <div class="acts"><button class="btn btn--violet" id="mDone">Done</button></div><div class="recorded">${svg('check',3)}Saved. VTH has been notified.</div>`);
 $('#copyRef').onclick=async e=>{try{await navigator.clipboard.writeText(res.ref)}catch(_){}e.currentTarget.innerHTML=svg('check',3)+'Copied';toast('Reference copied')};
-$('#mDone').onclick=()=>{closeModal();$('#caption').innerHTML=`<b>All done!</b> Reference ${res.ref}. Thanks for being part of VTH.`;$('#stage').classList.remove('ready');$('#hub').disabled=true;$('#welcomeMsg').innerHTML=`Your <b>${p.name}</b> is confirmed. Reference <b>${res.ref}</b>.`;$('#spinBtn2').style.display='none'};
+$('#mDone').onclick=()=>{closeModal();$('#caption').innerHTML=`<b>All done!</b> Reference ${res.ref}. Thanks for being part of VTH.`;$('#stage').classList.remove('ready');$('#hub').disabled=true;$('#welcomeMsg').innerHTML=`Your <b>${esc(p.name)}</b> is confirmed. Reference <b>${res.ref}</b>.`;$('#spinBtn2').style.display='none'};
 }
+const LEGAL_DEF={terms:{title:'Terms & Conditions',body:'# Thank You Spin Terms & Conditions\n\nThese terms apply to the Thank You Spin promotion run by Vocational Training Hub (“VTH”).\n\n## Eligibility\n\n- Open to existing VTH clients who receive a valid one-time code.\n- Codes are personal and cannot be transferred or sold.\n\n## How it works\n\nEach code unlocks one or two spins of the reward wheel. Every section is a prize, and each has an equal chance of being selected.\n\n## Changes\n\nVTH may update or end the promotion at any time. Prizes already accepted will still be honoured.'},privacy:{title:'Privacy Notice',body:'# Privacy Notice\n\nThis notice explains how VTH uses your information when you take part in Thank You Spin.\n\n## What we collect\n\n- Your name, organisation and email address\n- Your code, spin result and reward reference\n\n## Why we use it\n\nTo send your code, record your reward and arrange fulfilment. We do not use it for unrelated marketing.\n\n## Your rights\n\nUnder UK GDPR you can ask to see, correct or delete your data. Contact your VTH advisor.'},rules:{title:'Prize Rules',body:'# Prize Rules\n\n## The wheel\n\nThe wheel has 12 equal sections. Each section is a prize with a 1 in 12 chance.\n\n## Two-spin codes\n\nAfter the first spin you can accept your prize or use your second spin. The second spin replaces the first and is final.\n\n## Claiming\n\n- Accept your prize to receive a reference number and confirmation email.\n- VTH will contact you to arrange your reward.\n- Prizes have no cash alternative.'}};
+const legalDoc=k=>Object.assign({},LEGAL_DEF[k],(getStore().legal||{})[k]||{});
+const mdHtml=t=>esc(t).split(/\n\s*\n/).map(b=>/^# /.test(b)?`<h4>${b.slice(2)}</h4>`:/^## /.test(b)?`<h5>${b.slice(3)}</h5>`:/^- /m.test(b)?'<ul>'+b.split('\n').filter(l=>l.trim()).map(l=>`<li>${l.replace(/^- /,'')}</li>`).join('')+'</ul>':`<p>${b.replace(/\n/g,'<br>')}</p>`).join('');
+function showLegal(k){
+const d=legalDoc(k),canAgree=k!=='privacy'&&state.code&&state.used<state.spins&&!$('#agreeChk').checked;
+openModal(`<span class="kicker" style="background:var(--lav-2)">${esc(d.title)}</span><div class="legal-body">${mdHtml(d.body)}</div><div class="acts">${canAgree?`<button class="btn btn--coral" id="lgAgree">${svg('check',3)}I agree</button>`:''}<button class="btn btn--white" id="lgClose">Close</button></div>`);
+$('#lgClose').onclick=closeModal;const g=$('#lgAgree');if(g)g.onclick=()=>{$('#agreeChk').checked=true;$('#agreeChk').onchange();closeModal();toast('Thanks! You can spin now')};
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-legal]');if(a){e.preventDefault();e.stopPropagation();showLegal(a.dataset.legal)}},true);
+function requestModal(){
+openModal(`<div class="form-m"><span class="kicker" style="background:var(--yellow)">No code yet?</span><h3>Request a code</h3><p class="desc">Tell us who you are and the VTH team will email you a spin code.</p>
+<form id="rqForm" novalidate><label class="fl" for="rqN">Your name *</label><input class="in" id="rqN" autocomplete="name">
+<label class="fl" for="rqE">Email address *</label><input class="in" id="rqE" type="email" autocomplete="email">
+<label class="fl" for="rqO">Organisation</label><input class="in" id="rqO" placeholder="Optional" autocomplete="organization">
+<label class="fl" for="rqM">Anything we should know?</label><textarea class="in" id="rqM" rows="3" placeholder="Optional, e.g. who you spoke to at VTH"></textarea>
+<div class="err" id="rqErr" role="alert">${svg('alert')}<span id="rqErrMsg"></span></div>
+<div class="acts"><button class="btn btn--coral" id="rqGo" type="submit">${svg('mail')}Send my request</button></div></form></div>`);
+setTimeout(()=>$('#rqN').focus(),60);
+$('#rqForm').onsubmit=async e=>{
+e.preventDefault();const n=$('#rqN').value.trim(),em=$('#rqE').value.trim();
+const bad=m=>{$('#rqErrMsg').textContent=m;$('#rqErr').classList.add('show')};
+if(!n){$('#rqN').focus();return bad('Please add your name.')}
+if(!/^\S+@\S+\.\S+$/.test(em)){$('#rqE').focus();return bad('Please add a valid email address.')}
+const b=$('#rqGo');b.disabled=true;b.textContent='Sending…';
+await fakeDelay(800);
+const st=getStore(),list=Array.isArray(st.requests)?st.requests:[];
+list.unshift({id:Date.now(),name:n,email:em,org:$('#rqO').value.trim(),msg:$('#rqM').value.trim(),at:Date.now(),status:'new'});
+setStore({requests:list.slice(0,50)});
+openModal(`<div style="height:60px"></div><div class="medal" style="background:var(--mint);color:var(--ink)">${svg('mail')}</div><span class="kicker">Request sent</span><h3>Thanks, ${esc(n.split(' ')[0])}!</h3><p class="desc">The VTH team has been emailed and will send your spin code to <b style="color:var(--ink)">${esc(em)}</b>.</p><div class="acts"><button class="btn btn--violet" id="rqDone">Done</button></div>`);
+$('#rqDone').onclick=closeModal;tone(880,.12,'triangle',.08);tone(1320,.2,'triangle',.08,.1);
+};
+}
+$('#reqBtn').onclick=requestModal;
 const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],raf=0;
 const CC=['#6C4CF1','#FFD23F','#FF7A59','#3DDC97','#FFA3DC','#17142B'];
 function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}

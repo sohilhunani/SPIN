@@ -382,6 +382,41 @@ main.main{padding:16px 16px 50px}
 }
 @media (max-width:640px){.topbar{gap:8px}.topbar .sp{display:none}.topbar .gen{padding:10px 12px}.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;gap:12px}.how{grid-template-columns:1fr}.roles{grid-template-columns:1fr}.donut{flex-direction:column;align-items:stretch}.donut .dc{margin:0 auto}.topbar .gen span{display:none}.made .acts{grid-template-columns:1fr}.prev{padding:14px}.ph .acts .btn{flex:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* 14 Dec: spin requests, odds, reorder, test spin */
+.p-new{background:var(--yellow-l);color:#7A5B00}
+.p-sent{background:var(--mint-l);color:#0F6B45}
+.p-declined{background:var(--coral-l);color:#A63A1C}
+.reqc{margin-bottom:20px}
+.req{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed var(--line)}
+.req:last-child{border-bottom:0}
+.req>.ic{width:40px;height:40px;border-radius:12px;border:var(--bw) solid var(--ink);display:grid;place-items:center;flex:none;background:var(--yellow-l)}
+.req .tx{min-width:0;flex:1}
+.req .tx b{display:block;font-size:.92rem}
+.req .tx small{color:var(--muted);font-size:.78rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.req .tx q{display:block;font-size:.82rem;color:var(--ink-2);margin-top:4px}
+.req .ra{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.reqnote{display:flex;gap:10px;align-items:center;background:var(--yellow-l);border:var(--bw) solid var(--ink);border-radius:14px;padding:12px 14px;font-size:.86rem;margin-bottom:18px}
+.reqnote .i{flex:none}
+.oddsbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--mint-l);border:var(--bw) solid var(--ink);border-radius:14px;padding:12px 14px;font-size:.86rem;margin-bottom:18px}
+.oddsbar.custom{background:var(--yellow-l)}
+.oddsbar>span:first-child{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:240px}
+.oddsbar>span:first-child .i{flex:none;margin-top:1px}
+.oddsbar .oa{display:flex;gap:8px;flex-wrap:wrap}
+.oddsbar .tot{font-weight:600}
+.oddsbar .tot.bad{color:#A63A1C}
+.ri[draggable=true]{cursor:grab}
+.ri.dragging{opacity:.35}
+.ri.over{box-shadow:0 0 0 4px var(--violet),5px 5px 0 var(--ink)}
+.ri .mv{display:inline-flex;gap:2px;margin-left:auto}
+.ri .ft{gap:6px}
+.ri .ft>span{white-space:nowrap}
+.ri .ft .btn--sm{padding:8px 11px}
+.ri .mv .ib{width:28px;height:28px}
+.ri .mv .ib[disabled]{opacity:.3;pointer-events:none}
+.ri .pct{display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.ri .pct input{width:72px;padding:5px 7px;border:2px solid var(--ink);border-radius:9px;font:700 .8rem var(--mono);background:#fff}
+.wp .tres{text-align:center;margin-top:10px;font-size:.86rem;min-height:1.3em}
 </style>
 </head>
 <body>
@@ -427,6 +462,7 @@ main.main{padding:16px 16px 50px}
     <nav class="nav" id="nav">
       <a href="#/dashboard" data-v="dashboard"><span data-i="grid"></span>Dashboard</a>
       <a href="#/codes" data-v="codes"><span data-i="key"></span>Codes &amp; history<span class="cnt" id="navCnt"></span></a>
+      <a href="#/requests" data-v="requests"><span data-i="ticket"></span>Spin requests<span class="cnt" id="reqCnt"></span></a>
       <a href="#/recurring" data-v="recurring"><span data-i="repeat"></span>Recurring spins</a>
       <a href="#/rewards" data-v="rewards"><span data-i="gift"></span>Reward settings</a>
       <a href="#/emails" data-v="emails"><span data-i="mail"></span>Email templates</a>
@@ -455,6 +491,7 @@ main.main{padding:16px 16px 50px}
         <div class="seg" id="range"><button data-r="7">7 days</button><button data-r="14" class="on">14 days</button><button data-r="30">30 days</button></div>
       </div>
       <div class="stats" id="stats"></div>
+      <div class="card reqc" id="dReq"><div class="card-h"><h3>Spin requests</h3><span class="cntb" id="dReqCnt">0</span></div><div class="card-b"><p style="font-size:.82rem;color:var(--muted);font-weight:600;display:flex;gap:7px;align-items:center"><span data-i="ticket"></span>Clients who pressed “Request a code” on the spin page</p><div id="dReqList"></div><a class="link" href="#/requests" style="margin-top:10px">Open all spin requests<span data-i="arrow"></span></a></div></div>
       <div class="dgrid">
         <div class="card">
           <div class="card-h"><h3>Codes issued vs redeemed</h3><small id="chRange">Last 14 days</small></div>
@@ -500,10 +537,23 @@ main.main{padding:16px 16px 50px}
     </section>
 
     <!-- RECURRING -->
+    <!-- SPIN REQUESTS -->
+    <section class="view" id="v-requests">
+      <div class="ph">
+        <div><h1>Spin requests</h1><p>Clients who pressed “Request a code” on the spin page. Every new request is emailed to the team and listed here.</p></div>
+        <div class="acts"><button class="btn" id="reqTpl"><span data-i="mail"></span>Alert email template</button></div>
+      </div>
+      <div class="reqnote"><span data-i="bell"></span><span>New requests are emailed to <b>neil@vocationaltraininghub.com</b> straight away. Press <b>Send code</b> to create and email their code in one step.</span></div>
+      <div class="card">
+        <div style="padding:14px 18px;border-bottom:var(--bw) solid var(--ink)"><div class="tabs" id="qTabs"></div></div>
+        <div class="card-b" id="qList"></div>
+      </div>
+    </section>
+
     <section class="view" id="v-recurring">
       <div class="ph">
         <div><h1>Recurring spins</h1><p>Allocate spins automatically on a schedule. Each period the system creates a brand-new unique code and emails it. Nothing to remember.</p></div>
-        <div class="acts"><button class="btn" id="runNow"><span data-i="refresh"></span>Run renewals now</button><button class="btn btn--violet" id="newPlan"><span data-i="plus"></span>New recurring plan</button></div>
+        <div class="acts"><button class="btn" id="recTpl"><span data-i="mail"></span>Email template</button><button class="btn" id="runNow"><span data-i="refresh"></span>Run renewals now</button><button class="btn btn--violet" id="newPlan"><span data-i="plus"></span>New recurring plan</button></div>
       </div>
       <div class="stats" id="rStats" style="grid-template-columns:repeat(4,1fr)"></div>
       <div class="card">
@@ -513,7 +563,7 @@ main.main{padding:16px 16px 50px}
       <div class="how">
         <div><span class="n">1</span><b>On schedule</b><p>Every day at 07:00 UTC the system checks which plans are due, on the date you set.</p></div>
         <div><span class="n">2</span><b>One fresh code</b><p>A brand-new unique code with 1 or 2 spins. A second spin replaces the first prize.</p></div>
-        <div><span class="n">3</span><b>Emailed for you</b><p>The client gets a “your new spin is ready” email with a link that pre-fills the code.</p></div>
+        <div><span class="n">3</span><b>Emailed for you</b><p>The client gets the “Recurring spin email” (edit it under Email templates) with a link that pre-fills the code.</p></div>
         <div><span class="n">4</span><b>Expires on time</b><p>An unused code expires when the next allocation is due. Single-use and audited.</p></div>
       </div>
     </section>
@@ -521,13 +571,13 @@ main.main{padding:16px 16px 50px}
     <!-- REWARDS -->
     <section class="view" id="v-rewards">
       <div class="ph">
-        <div><h1>Reward settings</h1><p>All 12 wheel sections, editable without a developer. Changes appear on the wheel and the prize rules instantly.</p></div>
+        <div><h1>Reward settings</h1><p>All 12 wheel sections, editable without a developer. Drag the cards (or use the arrows) to change the order: the colours stay in the same pattern round the wheel, so a prize takes the colour of its new spot.</p></div>
         <div class="acts"><button class="btn" id="rwReset"><span data-i="refresh"></span>Reset to defaults</button><a class="btn" href="/" target="_blank" rel="noopener"><span data-i="external"></span>View spin page</a></div>
       </div>
-      <div class="info"><span data-i="shield"></span><span><b>12 sections, 8.33% each.</b> Prizes are picked on the server at the moment of the spin. Every section has the same probability and there are no stock limits.</span></div>
+      <div id="oddsBar"></div>
       <div class="rw">
         <div class="rlist" id="rlist"></div>
-        <div class="card wp" id="wp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><span class="tag">LIVE PREVIEW</span><h3 style="font:800 1.1rem var(--display);margin-top:8px">Wheel layout (staff view)</h3></div><span class="pill p-active">Live</span></div><svg viewBox="0 0 600 600" id="wpSvg"></svg><p class="hint" style="text-align:center;margin-top:12px">Hover a reward to highlight its section. Clients see “?” on every slice; only the slice they win is revealed when the wheel lands.</p></div>
+        <div class="card wp" id="wp"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><span class="tag">LIVE PREVIEW</span><h3 style="font:800 1.1rem var(--display);margin-top:8px">Wheel layout (staff view)</h3></div><span class="pill p-active">Live</span></div><svg viewBox="0 0 600 600" id="wpSvg"></svg><button class="btn btn--coral btn--block" id="testSpin" style="margin-top:12px"><span data-i="spin" style="display:contents"></span>Test spin the wheel</button><p class="tres" id="tRes"></p><p class="hint" style="text-align:center;margin-top:12px">Hover a reward to highlight its section. Test spins use the current odds and are not recorded. Clients see “?” on every slice; only the slice they win is revealed when the wheel lands.</p></div>
       </div>
     </section>
 
@@ -655,6 +705,8 @@ chart:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
 clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 file:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
 db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+up:'<path d="m18 15-6-6-6 6"/>',
+down:'<path d="m6 9 6 6 6-6"/>',
 ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
 hourglass:'<path d="M5 22h14M5 2h14M17 22v-4.17a2 2 0 0 0-.59-1.42L12 12l-4.41 4.41A2 2 0 0 0 7 17.83V22M7 2v4.17a2 2 0 0 0 .59 1.42L12 12l4.41-4.41A2 2 0 0 0 17 6.17V2"/>',
 target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
@@ -691,11 +743,30 @@ const DEF_PRIZES=[
 ["Free Certificate Print","A framed, printed certificate for your next completion.","award"],
 ["£50 Learning Credit","£50 credited towards any VTH course or session.","crown"],
 ["Extra Course Seat","One additional seat on your next team booking.","armchair"]];
-let PRIZES=DEF_PRIZES.map(([name,desc,icon])=>({name,desc,icon}));
+let PRIZES=DEF_PRIZES.map(([name,desc,icon])=>({name,desc,icon,w:1}));
+/* Shared demo store: the spin page and the staff portal read and write the same browser storage, so changes show on both. */
+const STORE='vthSpinDemo';
+const getStore=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(_){return{}}};
+const setStore=patch=>{try{localStorage.setItem(STORE,JSON.stringify(Object.assign(getStore(),patch)))}catch(_){}};
+(function(){const s=getStore();if(Array.isArray(s.prizes)&&s.prizes.length===12)PRIZES=s.prizes.map(p=>({name:String(p.name||''),desc:String(p.desc||''),icon:p.icon||'gift',w:Math.max(0,+p.w||0)}))})();
+const savePrizes=()=>setStore({prizes:PRIZES});
+const totW=()=>PRIZES.reduce((t,p)=>t+p.w,0)||1;
+const pctOf=i=>PRIZES[i].w/totW()*100;
+const fmtPct=v=>(Math.round(v*100)/100).toFixed(2).replace(/\.?0+$/,'')+'%';
+const isEqual=()=>PRIZES.every(p=>p.w===PRIZES[0].w);
+const wPick=()=>{let r=Math.random()*totW();for(let k=0;k<PRIZES.length;k++){r-=PRIZES[k].w;if(r<0)return k}return PRIZES.length-1};
 const WHEEL=[["#6C4CF1","#fff"],["#FFD23F","#17142B"],["#FF7A59","#17142B"],["#3DDC97","#17142B"],["#FFA3DC","#17142B"],["#ECE6FF","#17142B"]];
 const wc=i=>WHEEL[i%6];
 const STAFF=[{n:'VTH Admin',e:'neil@vocationaltraininghub.com',role:'Admin',av:'VA',bg:'var(--yellow)',last:0,st:'active'},{n:'Jaz',e:'jaz@vocationaltraininghub.com',role:'Admin',av:'J',bg:'var(--mint)',last:18*60,st:'active'},{n:'Romeo Degg',e:'romeodegg@gmail.com',role:'Standard',av:'RD',bg:'var(--pink)',last:null,st:'invited'}];
 const DAY=864e5,NOW=Date.now();
+const SEEDREQ=[
+{id:1,name:'Laura Bennett',email:'laura@kestrelbuild.co.uk',org:'Kestrel Build',msg:'Spoke to Jaz last week about the first aid course. Could I get a spin code?',at:NOW-3*36e5,status:'new'},
+{id:2,name:'Mohammed Ali',email:'m.ali@lumenhealth.com',org:'Lumen Health',msg:'',at:NOW-26*36e5,status:'new'},
+{id:3,name:'Sophie Turner',email:'sophie.turner@gmail.com',org:'',msg:'Booked two courses this month.',at:NOW-3*DAY,status:'sent',code:'VTH-7RQK-2MXA-PL4D'}];
+let REQS=[];
+function loadReqs(){const s=getStore();const local=Array.isArray(s.requests)?s.requests:[];const st=s.reqStatus||{};REQS=[...local,...SEEDREQ].map(r=>Object.assign({},r,st[r.id]||{})).sort((a,b)=>b.at-a.at)}
+function setReq(r,patch){Object.assign(r,patch);const st=getStore().reqStatus||{};st[r.id]=Object.assign(st[r.id]||{},patch);setStore({reqStatus:st})}
+loadReqs();
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -744,6 +815,7 @@ const logA=(who,txt,type,at=Date.now())=>ACT.push({who,txt,type,at});
   logA('VTH Admin','Updated the Spin code email template','settings',NOW-3*DAY);
   logA('System','Auto-renewal #3: issued a fresh 1-spin code for John Doe','recurring',NOW-11*DAY);
   logA('VTH Admin','Paused the recurring plan for Marcus Reid','recurring',NOW-4*DAY);
+  REQS.forEach(r=>{logA(r.name,`Requested a spin code${r.org?' ('+esc(r.org)+')':''}`,'requests',r.at);logA('System',`Emailed the team about ${esc(r.name)}’s spin request`,'emails',r.at+3e4);if(r.status==='sent')logA('VTH Admin',`Sent a code to ${esc(r.name)} from their spin request`,'requests',r.at+5*36e5)});
 })();
 
 /* ---------- helpers ---------- */
@@ -752,7 +824,7 @@ const fmtDT=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',h
 const fmtT=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 function ago(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+'m ago';const h=Math.round(m/60);if(h<24)return h+'h ago';const d=Math.round(h/24);return d+'d ago'}
 function inDays(t){const d=Math.ceil((t-Date.now())/DAY);return d<=0?'today':d===1?'tomorrow':'in '+d+'d'}
-const STL={active:'Active',awaiting:'Awaiting accept',used:'Used',expired:'Expired',cancelled:'Cancelled',paused:'Paused',completed:'Completed'};
+const STL={new:'New',sent:'Code sent',declined:'Declined',active:'Active',awaiting:'Awaiting accept',used:'Used',expired:'Expired',cancelled:'Cancelled',paused:'Paused',completed:'Completed'};
 const pill=s=>`<span class="pill p-${s}">${STL[s]}</span>`;
 let tT;function toast(m){$('#toastMsg').textContent=m;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
 async function copy(t,label='Copied'){try{await navigator.clipboard.writeText(t)}catch(_){}toast(label+': '+t)}
@@ -781,21 +853,22 @@ function enter(){document.body.classList.add('authed');if(!location.hash||locati
 $('#logout').onclick=()=>{sessionStorage.removeItem('vthStaff');document.body.classList.remove('authed','navopen');location.hash='';toast('Signed out')};
 
 /* ---------- routing ---------- */
-const VIEWS=['dashboard','codes','recurring','rewards','emails','activity','legal','team'];
+const VIEWS=['dashboard','codes','requests','recurring','rewards','emails','activity','legal','team'];
 function route(){
   if(!document.body.classList.contains('authed'))return;
   let v=(location.hash.match(/#\/(\w+)/)||[])[1];if(!VIEWS.includes(v))v='dashboard';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   document.body.classList.remove('navopen');
-  ({dashboard:rDash,codes:rCodes,recurring:rRec,rewards:rRewards,emails:rEmails,activity:rAct,legal:rLegal,team:rTeam})[v]();
+  navCount();
+  ({dashboard:rDash,codes:rCodes,requests:rReq,recurring:rRec,rewards:rRewards,emails:rEmails,activity:rAct,legal:rLegal,team:rTeam})[v]();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 $('#burger').onclick=()=>document.body.classList.add('navopen');
 $('#scrim').onclick=()=>document.body.classList.remove('navopen');
 $('#gSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){cState.q=e.target.value;cState.page=0;location.hash='#/codes';$('#cSearch').value=e.target.value;rCodes()}});
-function navCount(){const n=CODES.filter(c=>c.status==='active').length;$('#navCnt').textContent=n;$('#navCnt').style.display=n?'':'none'}
+function navCount(){const n=CODES.filter(c=>c.status==='active').length;$('#navCnt').textContent=n;$('#navCnt').style.display=n?'':'none';const q=REQS.filter(r=>r.status==='new').length;$('#reqCnt').textContent=q;$('#reqCnt').style.display=q?'':'none'}
 
 /* ---------- dashboard ---------- */
 let range=14;
@@ -840,8 +913,11 @@ function rDash(){
   // feed
   $('#feed').innerHTML=[...ACT].sort((a,b)=>b.at-a.at).slice(0,8).map(feedItem).join('');
   bindFul();
+  const nq=REQS.filter(r=>r.status==='new');$('#dReqCnt').textContent=nq.length;
+  $('#dReqList').innerHTML=nq.length?nq.slice(0,3).map(reqRow).join(''):'<div class="empty" style="padding:14px 10px"><b>No new requests</b>New “Request a code” submissions from the spin page appear here.</div>';
+  bindReq();
 }
-const ATY={codes:['key','var(--lav-2)'],emails:['send','var(--mint-l)'],spins:['spin','var(--yellow-l)'],accepted:['check','var(--mint)'],fulfilment:['gift','var(--pink-l)'],recurring:['repeat','var(--lav-2)'],settings:['cog','#F1EFF6']};
+const ATY={requests:['ticket','var(--yellow-l)'],codes:['key','var(--lav-2)'],emails:['send','var(--mint-l)'],spins:['spin','var(--yellow-l)'],accepted:['check','var(--mint)'],fulfilment:['gift','var(--pink-l)'],recurring:['repeat','var(--lav-2)'],settings:['cog','#F1EFF6']};
 const feedItem=a=>{const[ic,bg]=ATY[a.type];return`<div class="fi"><span class="ic" style="background:${bg}">${svg(ic)}</span><div><p><b>${esc(a.who)}</b> ${a.txt}</p><small>${ago(a.at)}</small></div></div>`};
 function bindFul(){$$('[data-ful]').forEach(b=>b.onclick=()=>fulfil(+b.dataset.ful))}
 function fulfil(id){const c=CODES.find(x=>x.id===id);c.fulfil='fulfilled';logA('VTH Admin',`Marked ${c.ref} as fulfilled`,'fulfilment');toast(`${PRIZES[c.reward].name} marked fulfilled for ${c.name}`);route()}
@@ -916,7 +992,8 @@ function sendCode(id){const c=CODES.find(x=>x.id===id);openModal(`<span class="k
 $('#csvCodes').onclick=()=>download('vth-spin-codes.csv',[['Recipient','Organisation','Email','Code','Spins','Status','Reward','Fulfilment','Reference','Created','Expires','Created by'],...filtered().map(c=>[c.name,c.org,c.email,c.code,c.spins,STL[c.status],c.reward!=null?PRIZES[c.reward].name:'',c.fulfil||'',c.ref||'',fmtD(c.created),fmtD(c.expires),c.by])]);
 
 /* ---------- generate ---------- */
-function genModal(){
+function genModal(pre){
+  pre=pre&&pre.name?pre:null;
   let spins=1;
   openModal(`<span class="kick">${svg('sparkles')}New code</span><h2>Generate a spin code</h2><p class="lead">Issue a one-time code during a client call. No waiting period between codes.</p>
   <div class="grid2 row"><div><label class="f" for="gN">Recipient name <em>*</em></label><input class="inp" id="gN" placeholder="e.g. Sarah Mitchell"></div><div><label class="f" for="gO">Organisation</label><input class="inp" id="gO" placeholder="e.g. Brightwave Ltd"></div></div>
@@ -928,11 +1005,13 @@ function genModal(){
   $('#gN').oninput=valid;
   $('#gE').oninput=()=>{const ok=/^\S+@\S+\.\S+$/.test($('#gE').value.trim());$('#gT').classList.toggle('on',ok);$('#gTh').textContent=ok?'We’ll send it to '+$('#gE').value.trim()+' using the Spin code template.':'Add an email address to send it straight away. Otherwise read the code out on the call.'};
   $('#gT').onclick=e=>{e.preventDefault();if(!/^\S+@\S+\.\S+$/.test($('#gE').value.trim())){$('#gE').focus();toast('Add an email address first');return}$('#gT').classList.toggle('on')};
+  if(pre){$('#gN').value=pre.name;$('#gO').value=pre.org||'';$('#gE').value=pre.email||'';$('#gE').oninput();valid()}
   $$('#gS button').forEach(b=>b.onclick=()=>{spins=+b.dataset.s;$$('#gS button').forEach(x=>x.classList.toggle('on',x===b));$('#gSh').textContent=spins>1?'Two spins. The client can keep the first prize or spin again; the second replaces the first and is final.':'A single spin. The client accepts whatever they land on.'});
   $('#gGo').onclick=()=>{
     const name=$('#gN').value.trim(),email=$('#gE').value.trim(),send=$('#gT').classList.contains('on'),exp=+$('#gX').value;
     const c={id:Date.now(),name,org:$('#gO').value.trim(),email,code:mkCode(),spins,created:Date.now(),expires:Date.now()+exp*DAY,by:'VTH Admin',emailed:send,status:'active',reward:null,ref:null,fulfil:null,usedAt:null};
     CODES.unshift(c);logA('VTH Admin',`Generated code <b>${c.code}</b> for ${esc(name)}`,'codes');if(send)logA('System',`Emailed the code to ${esc(email)}`,'emails');
+    if(pre&&pre.req){setReq(pre.req,{status:'sent',code:c.code});logA('VTH Admin',`Sent a code to ${esc(name)} from their spin request`,'requests')}
     const parts=c.code.split('-').slice(1);
     openModal(`<div class="made"><div class="burst">${svg('check','i',3)}</div><h2 style="margin-top:14px">Code ready for ${esc(name.split(' ')[0])}!</h2><p class="lead" style="margin:0">${send?'Emailed to <b>'+esc(email)+'</b>. You can also read it out now.':'Read it out on the call, or copy and send it.'}</p><div class="big">${c.code}</div><p class="say">Read aloud: “V-T-H, then <b>${parts.map(p=>p.split('').join(' ')).join('</b>, dash, <b>')}</b>”</p><div class="meta"><span class="pill plain p-used">${spins} spin${spins>1?'s':''}</span><span class="pill plain p-active">Expires ${fmtD(c.expires)}</span>${send?'<span class="pill plain p-awaiting">Email sent</span>':''}</div><div class="acts"><button class="btn btn--yellow" id="mkCp">${svg('copy')}Copy code</button><button class="btn" id="mkAg">${svg('plus')}Generate another</button></div></div>`);
     $('#mkCp').onclick=()=>copy(c.code,'Code copied');$('#mkAg').onclick=genModal;
@@ -941,9 +1020,40 @@ function genModal(){
 }
 $('#genTop').onclick=genModal;document.addEventListener('click',e=>{if(e.target.closest('[data-gen]'))genModal()});
 
+/* ---------- spin requests ---------- */
+const reqRow=r=>`<div class="req"><span class="ic">${svg('ticket')}</span><div class="tx"><b>${esc(r.name)}${r.org?` <span style="font-weight:500;color:var(--muted)">· ${esc(r.org)}</span>`:''}</b><small>${esc(r.email)} · ${ago(r.at)}</small>${r.msg?`<q>${esc(r.msg)}</q>`:''}${r.status==='sent'&&r.code?`<small>Code sent: <b style="font-family:var(--mono);color:var(--ink);display:inline">${esc(r.code)}</b></small>`:''}</div><div class="ra">${pill(r.status)}${r.status==='new'?`<button class="btn btn--sm btn--coral" data-rq="${r.id}">${svg('send')}Send code</button><button class="ib danger" data-rd="${r.id}" title="Decline" aria-label="Decline request from ${esc(r.name)}">${svg('x')}</button>`:''}</div></div>`;
+function bindReq(){
+  $$('[data-rq]').forEach(b=>b.onclick=()=>{const r=REQS.find(x=>String(x.id)===b.dataset.rq);if(r)genModal({name:r.name,org:r.org,email:r.email,req:r})});
+  $$('[data-rd]').forEach(b=>b.onclick=()=>{const r=REQS.find(x=>String(x.id)===b.dataset.rd);if(r)confirmBox('Decline this request?',`${esc(r.name)} won’t be sent a code. You can still create one later with Generate spin code.`,'Decline request','btn--coral',()=>{setReq(r,{status:'declined'});logA('VTH Admin',`Declined the spin request from ${esc(r.name)}`,'requests');toast('Request declined');route()})});
+}
+let qTab='new';
+function rReq(){
+  const tabs=['new','sent','declined','all'];
+  $('#qTabs').innerHTML=tabs.map(t=>`<button data-t="${t}" class="${qTab===t?'on':''}">${t==='all'?'All':STL[t]}<em>${t==='all'?REQS.length:REQS.filter(r=>r.status===t).length}</em></button>`).join('');
+  $$('#qTabs button').forEach(b=>b.onclick=()=>{qTab=b.dataset.t;rReq()});
+  const list=REQS.filter(r=>qTab==='all'||r.status===qTab);
+  $('#qList').innerHTML=list.length?list.map(reqRow).join(''):`<div class="empty"><div class="em" style="background:var(--yellow-l)">${svg('ticket')}</div><b>No requests here</b>When a client presses “Request a code” on the spin page, it shows up here.</div>`;
+  bindReq();
+}
+function openTpl(k){eKey=k;if(location.hash==='#/emails')rEmails();else location.hash='#/emails'}
+$('#reqTpl').onclick=()=>openTpl('req');
+$('#recTpl').onclick=()=>openTpl('rec');
+addEventListener('storage',e=>{
+  if(e.key!==STORE)return;
+  const before=new Set(REQS.map(r=>String(r.id)));loadReqs();
+  const fresh=REQS.filter(r=>!before.has(String(r.id)));
+  fresh.forEach(r=>{logA(r.name,`Requested a spin code${r.org?' ('+esc(r.org)+')':''}`,'requests',r.at);logA('System',`Emailed the team about ${esc(r.name)}’s spin request`,'emails',r.at+3e4)});
+  if(fresh.length)toast(`New spin request from ${fresh[0].name}`);
+  if(!document.body.classList.contains('authed'))return;
+  navCount();const v=(location.hash.match(/#\/(\w+)/)||[])[1];if(v==='dashboard'||v==='requests')route();
+});
+
 /* ---------- recurring ---------- */
 let rTab='all';
-const EV={week:'Every week',month:'Every month',quarter:'Every 3 months'};
+const UNITS={day:['day','days',1],week:['week','weeks',7],month:['month','months',30]};
+const normEv=e=>typeof e==='object'?e:e==='quarter'?{n:3,u:'month'}:{n:1,u:e};
+const evText=e=>{e=normEv(e);return e.n===1?'Every '+UNITS[e.u][0]:`Every ${e.n} ${UNITS[e.u][1]}`};
+const evDays=e=>{e=normEv(e);return e.n*UNITS[e.u][2]};
 function rRec(){
   const act=PLANS.filter(p=>p.status==='active');
   const nx=act.filter(p=>p.next).sort((a,b)=>a.next-b.next)[0];
@@ -953,7 +1063,7 @@ function rRec(){
   $$('#rTabs button').forEach(b=>b.onclick=()=>{rTab=b.dataset.t;rRec()});
   const rows=PLANS.filter(p=>rTab==='all'||p.status===rTab);
   $('#rBody').innerHTML=rows.length?rows.map(p=>`<tr><td><div class="nm">${esc(p.name)}</div><div class="sm">${esc(p.org)} · ${esc(p.email)}</div></td>
-    <td><div style="font-weight:600">${EV[p.every]}</div><div class="sm">${p.spins} spin${p.spins>1?'s':''} on a fresh code</div></td>
+    <td><div style="font-weight:600">${evText(p.every)}</div><div class="sm">${p.spins} spin${p.spins>1?'s':''} on a fresh code</div></td>
     <td><div style="font-weight:600">${p.done}${p.total?' of '+p.total:''} allocation${(p.total||p.done)===1?'':'s'}</div>${p.total?`<div class="prog">${Array.from({length:p.total},(_,i)=>`<i class="${i<p.done?'d':''}"></i>`).join('')}</div>`:'<div class="sm">Ongoing</div>'}</td>
     <td>${p.next&&p.status==='active'?`<div>${fmtD(p.next)}</div><div class="sm">${inDays(p.next)}</div>`:p.status==='paused'?'<span class="sm">On hold</span>':'<span class="sm">—</span>'}</td>
     <td>${pill(p.status)}</td>
@@ -962,41 +1072,84 @@ function rRec(){
   $$('[data-re]').forEach(b=>b.onclick=()=>{const p=PLANS.find(x=>x.id===+b.dataset.re);p.status='active';if(!p.next||p.next<Date.now())p.next=Date.now()+DAY;logA('VTH Admin',`Resumed the recurring plan for ${esc(p.name)}`,'recurring');toast('Plan resumed');rRec()});
   $$('[data-ca]').forEach(b=>b.onclick=()=>{const p=PLANS.find(x=>x.id===+b.dataset.ca);confirmBox('Cancel this plan?',`${esc(p.name)} won’t receive any more automatic spins. Codes already sent keep working until they expire.`,'Cancel plan','btn--coral',()=>{p.status='cancelled';p.next=null;logA('VTH Admin',`Cancelled the recurring plan for ${esc(p.name)}`,'recurring');toast('Plan cancelled');rRec()})});
 }
-$('#runNow').onclick=()=>{const due=PLANS.filter(p=>p.status==='active'&&p.next&&p.next<=Date.now()+DAY);toast(due.length?`Issued ${due.length} code${due.length>1?'s':''} from due plans`:'No plans are due right now');due.forEach(p=>{p.done++;p.next+= (p.every==='week'?7:p.every==='month'?30:91)*DAY;if(p.total&&p.done>=p.total){p.status='completed';p.next=null}});rRec()};
+$('#runNow').onclick=()=>{const due=PLANS.filter(p=>p.status==='active'&&p.next&&p.next<=Date.now()+DAY);toast(due.length?`Issued ${due.length} code${due.length>1?'s':''} from due plans`:'No plans are due right now');due.forEach(p=>{p.done++;p.next+=evDays(p.every)*DAY;if(p.total&&p.done>=p.total){p.status='completed';p.next=null}});rRec()};
 $('#newPlan').onclick=()=>{
   const d=new Date(Date.now()+DAY).toISOString().slice(0,10);
   openModal(`<span class="kick">${svg('repeat')}Recurring plan</span><h2>Schedule automatic spins</h2><p class="lead">A fresh, unique code is created and emailed on each date. Unused codes expire when the next one is due.</p>
   <div class="grid2 row"><div><label class="f" for="npN">Recipient name <em>*</em></label><input class="inp" id="npN" placeholder="e.g. Sarah Mitchell"></div><div><label class="f" for="npO">Organisation</label><input class="inp" id="npO" placeholder="Optional"></div></div>
   <div class="row"><label class="f" for="npE">Email address <em>*</em></label><input class="inp" id="npE" type="email" placeholder="Codes are emailed here"></div>
-  <div class="grid2 row"><div><label class="f" for="npF">Frequency</label><select class="inp" id="npF"><option value="week">Every week</option><option value="month" selected>Every month</option><option value="quarter">Every 3 months</option></select></div><div><label class="f" for="npD">First allocation</label><input class="inp" id="npD" type="date" value="${d}"></div></div>
+  <div class="grid2 row"><div><label class="f" for="npF">Frequency</label><select class="inp" id="npF"><option value="day">Days</option><option value="week">Weeks</option><option value="month" selected>Months</option></select></div><div><label class="f" for="npQ" id="npQl">How many months?</label><input class="inp" id="npQ" type="number" min="1" max="365" value="1" inputmode="numeric"><p class="hint" id="npQh"></p></div></div>
+  <div class="row"><label class="f" for="npD">First allocation</label><input class="inp" id="npD" type="date" value="${d}"></div>
   <div class="grid2 row"><div><label class="f">Spins per code</label><div class="seg" id="npS"><button type="button" class="on" data-s="1">1 spin</button><button type="button" data-s="2">2 spins</button></div></div><div><label class="f" for="npT">Number of allocations</label><select class="inp" id="npT"><option value="0">Ongoing until cancelled</option><option>3</option><option>6</option><option>12</option></select></div></div>
+  <p class="hint" style="display:flex;gap:6px;align-items:center;margin:4px 0 4px">${svg('mail')}<span>Each code is emailed with the <a class="link" href="#/emails" id="npTpl">Recurring spin email</a> template.</span></p>
   <p class="hint" id="npSum" style="margin:4px 0 16px"></p>
   <button class="btn btn--violet btn--lg btn--block" id="npGo">${svg('check')}Create plan</button>`);
-  let sp=1;const sum=()=>{const t=+$('#npT').value;$('#npSum').innerHTML=`<b>Summary:</b> ${sp} spin${sp>1?'s':''}, ${EV[$('#npF').value].toLowerCase()}, starting ${fmtD($('#npD').value||d)}, ${t?t+' times':'until cancelled'}.`};sum();
-  ['npF','npD','npT'].forEach(id=>$('#'+id).onchange=sum);
+  let sp=1;const npNum=()=>Math.max(1,Math.min(365,parseInt($('#npQ').value,10)||1));const sum=()=>{const u=$('#npF').value;$('#npQl').textContent='How many '+UNITS[u][1]+'?';$('#npQh').textContent=`For example 1 = every ${UNITS[u][0]}, 2 = every 2 ${UNITS[u][1]}.`;const t=+$('#npT').value;$('#npSum').innerHTML=`<b>Summary:</b> ${sp} spin${sp>1?'s':''}, ${evText({n:npNum(),u:$('#npF').value}).toLowerCase()}, starting ${fmtD($('#npD').value||d)}, ${t?t+' times':'until cancelled'}.`};sum();
+  ['npF','npD','npT'].forEach(id=>$('#'+id).onchange=sum);$('#npQ').oninput=sum;$('#npTpl').onclick=e=>{e.preventDefault();closeModal();openTpl('rec')};
   $$('#npS button').forEach(b=>b.onclick=()=>{sp=+b.dataset.s;$$('#npS button').forEach(x=>x.classList.toggle('on',x===b));sum()});
   $('#npGo').onclick=()=>{const n=$('#npN').value.trim(),e=$('#npE').value.trim();if(!n){$('#npN').focus();return toast('Add the recipient’s name')}if(!/^\S+@\S+\.\S+$/.test(e)){$('#npE').focus();return toast('Add a valid email address')}
-    PLANS.unshift({id:Date.now(),name:n,org:$('#npO').value.trim()||'—',email:e,every:$('#npF').value,spins:sp,done:0,total:+$('#npT').value,next:new Date($('#npD').value||d).getTime(),status:'active'});
+    PLANS.unshift({id:Date.now(),name:n,org:$('#npO').value.trim()||'—',email:e,every:{n:npNum(),u:$('#npF').value},spins:sp,done:0,total:+$('#npT').value,next:new Date($('#npD').value||d).getTime(),status:'active'});
     logA('VTH Admin',`Created a recurring plan for ${esc(n)}`,'recurring');closeModal();rTab='all';toast('Recurring plan created for '+n);rRec()};
 };
 
 /* ---------- rewards ---------- */
+let oddsEdit=false,dragFrom=null;
 function rRewards(){
   const won={};CODES.forEach(c=>{if(c.status==='used')won[c.reward]=(won[c.reward]||0)+1});
-  $('#rlist').innerHTML=PRIZES.map((p,i)=>{const[fc,tc]=wc(i);return`<div class="card ri" data-r="${i}"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ic" style="background:${fc};color:${tc}">${svg(p.icon)}</span><div style="min-width:0;flex:1;padding-right:18px"><h4>${esc(p.name)}</h4><p>${esc(p.desc)}</p><div class="ft"><span>${won[i]||0} won</span>·<span>8.33%</span><button class="btn btn--sm" style="margin-left:auto" data-ed="${i}">${svg('edit')}Edit</button></div></div></div>`}).join('');
+  const eq=isEqual();
+  $('#oddsBar').innerHTML=oddsEdit
+    ?`<div class="oddsbar custom"><span>${svg('target')}<span><b>Set the odds.</b> Type each prize’s chance of being won. They must add up to 100%.</span></span><span class="tot" id="oTot"></span><div class="oa"><button class="btn btn--sm" id="oEq">Make all equal</button><button class="btn btn--sm" id="oCancel">Cancel</button><button class="btn btn--sm btn--violet" id="oSave">${svg('check')}Save odds</button></div></div>`
+    :`<div class="oddsbar${eq?'':' custom'}"><span>${svg('shield')}<span>${eq?`<b>12 sections, equal chances (${fmtPct(100/12)} each).</b> Prizes are picked on the server at the moment of the spin. No stock limits.`:'<b>Custom odds are on.</b> Each prize’s chance is shown on its card. Prizes are picked on the server at the moment of the spin.'}</span></span><button class="btn btn--sm" id="oEdit">${svg('target')}Set the odds</button></div>`;
+  $('#rlist').innerHTML=PRIZES.map((p,i)=>{const[fc,tc]=wc(i);return`<div class="card ri" data-r="${i}" draggable="${oddsEdit?'false':'true'}"><span class="no">${String(i+1).padStart(2,'0')}</span><span class="ic" style="background:${fc};color:${tc}">${svg(p.icon)}</span><div style="min-width:0;flex:1;padding-right:18px"><h4>${esc(p.name)}</h4><p>${esc(p.desc)}</p><div class="ft"><span>${won[i]||0} won</span>·${oddsEdit?`<label class="pct"><input type="number" min="0" max="100" step="0.01" value="${+pctOf(i).toFixed(2)}" data-pc="${i}" aria-label="Chance for ${esc(p.name)}">%</label>`:`<span>${fmtPct(pctOf(i))}</span>`}<span class="mv"><button class="ib" data-up="${i}" title="Move up" aria-label="Move ${esc(p.name)} up" ${i?'':'disabled'}>${svg('up')}</button><button class="ib" data-dn="${i}" title="Move down" aria-label="Move ${esc(p.name)} down" ${i<PRIZES.length-1?'':'disabled'}>${svg('down')}</button></span><button class="btn btn--sm" data-ed="${i}">${svg('edit')}Edit</button></div></div></div>`}).join('');
   drawWheel();
-  $$('.ri').forEach(c=>{c.onmouseenter=()=>hlWheel(+c.dataset.r);c.onmouseleave=()=>hlWheel(null)});
+  $$('.ri').forEach(c=>{
+    c.onmouseenter=()=>hlWheel(+c.dataset.r);c.onmouseleave=()=>hlWheel(null);
+    c.ondragstart=e=>{dragFrom=+c.dataset.r;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',c.dataset.r)}catch(_){}};
+    c.ondragend=()=>{c.classList.remove('dragging');$$('.ri').forEach(x=>x.classList.remove('over'))};
+    c.ondragover=e=>{if(dragFrom==null)return;e.preventDefault();c.classList.add('over')};
+    c.ondragleave=()=>c.classList.remove('over');
+    c.ondrop=e=>{e.preventDefault();const to=+c.dataset.r,from=dragFrom;dragFrom=null;if(from!=null&&from!==to)movePrize(from,to)};
+  });
   $$('[data-ed]').forEach(b=>b.onclick=e=>{e.stopPropagation();editReward(+b.dataset.ed)});
+  $$('[data-up]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.up;movePrize(i,i-1)});
+  $$('[data-dn]').forEach(b=>b.onclick=e=>{e.stopPropagation();const i=+b.dataset.dn;movePrize(i,i+1)});
+  if(oddsEdit){
+    const oTot=()=>{const v=$$('[data-pc]').reduce((t,x)=>t+(parseFloat(x.value)||0),0);const ok=Math.abs(v-100)<=0.1;$('#oTot').innerHTML=`Total: <b>${Math.round(v*100)/100}%</b> ${ok?'✓':'(needs to be 100%)'}`;$('#oTot').classList.toggle('bad',!ok);return ok};
+    oTot();$$('[data-pc]').forEach(x=>x.oninput=oTot);
+    $('#oEq').onclick=()=>{$$('[data-pc]').forEach(x=>x.value=(100/PRIZES.length).toFixed(2));oTot()};
+    $('#oCancel').onclick=()=>{oddsEdit=false;rRewards()};
+    $('#oSave').onclick=()=>{if(!oTot())return toast('The chances must add up to 100%');$$('[data-pc]').forEach(x=>PRIZES[+x.dataset.pc].w=Math.max(0,parseFloat(x.value)||0));if(PRIZES.every(p=>Math.abs(p.w-PRIZES[0].w)<0.02))PRIZES.forEach(p=>p.w=1);oddsEdit=false;savePrizes();logA('VTH Admin',isEqual()?'Set all prize odds to equal':'Updated the prize odds','settings');toast('Odds saved. The spin page uses them straight away.');rRewards()};
+  }else $('#oEdit').onclick=()=>{oddsEdit=true;rRewards()};
 }
+function movePrize(a,b){
+  if(b<0||b>=PRIZES.length)return;
+  const order=PRIZES.map((_,i)=>i);const[m]=order.splice(a,1);order.splice(b,0,m);
+  const map={};order.forEach((old,nw)=>map[old]=nw);
+  PRIZES=order.map(o=>PRIZES[o]);CODES.forEach(c=>{if(c.reward!=null)c.reward=map[c.reward]});
+  savePrizes();logA('VTH Admin',`Moved <b>${esc(PRIZES[b].name)}</b> to section ${b+1}`,'settings');
+  toast(`${PRIZES[b].name} moved to section ${b+1}`);rRewards();hlWheel(b);setTimeout(()=>hlWheel(null),1000);
+}
+let tsRot=0,tsBusy=false,AC=null;
+const ac=()=>AC||(AC=new (window.AudioContext||window.webkitAudioContext)());
+function tone(f,d,type='square',v=.04,t0=0){try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(_){}}
 function drawWheel(){
   const R=270,C=300;const pt=(r,a)=>{const t=(a-90)*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)]};
-  let h=`<circle cx="300" cy="300" r="298" fill="#17142B"/>`;
+  let h=`<circle cx="300" cy="300" r="298" fill="#17142B"/><g id="wpRot" transform="rotate(${tsRot} 300 300)">`;
   PRIZES.forEach((p,i)=>{const[x0,y0]=pt(R,i*30-15),[x1,y1]=pt(R,i*30+15),[fc,tc]=wc(i);const w=p.name.split(' ');const l1=w.slice(0,Math.ceil(w.length/2)).join(' '),l2=w.slice(Math.ceil(w.length/2)).join(' ');
-    h+=`<g class="seg-p" data-r="${i}"><path d="M300 300L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${fc}" stroke="#17142B" stroke-width="3"/><g transform="rotate(${i*30} 300 300)" fill="${tc}" font-family="Bricolage Grotesque,Onest,sans-serif" font-weight="800" text-anchor="middle"><text x="300" y="80" font-size="17">${esc(l1)}</text><text x="300" y="100" font-size="13" font-weight="600">${esc(l2)}</text><g transform="translate(288 122)" stroke="#17142B" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[p.icon]}</g></g></g>`});
-  h+=`<circle cx="300" cy="300" r="62" fill="#FF7A59" stroke="#17142B" stroke-width="4"/><text x="300" y="310" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="28" fill="#17142B">SPIN</text><path d="M300 52 l-16 -34 h32z" fill="#FF7A59" stroke="#17142B" stroke-width="4" stroke-linejoin="round"/>`;
+    h+=`<g class="seg-p" data-r="${i}"><path d="M300 300L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${fc}" stroke="#17142B" stroke-width="3"/><g transform="rotate(${i*30} 300 300)" fill="${tc}" font-family="Bricolage Grotesque,Onest,sans-serif" font-weight="800" text-anchor="middle"><text x="300" y="80" font-size="17">${esc(l1)}</text><text x="300" y="100" font-size="13" font-weight="600">${esc(l2)}</text><g transform="translate(288 122)" stroke="#17142B" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[p.icon]||I.gift}</g></g></g>`});
+  h+=`</g><circle cx="300" cy="300" r="62" fill="#FF7A59" stroke="#17142B" stroke-width="4"/><text x="300" y="310" text-anchor="middle" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="28" fill="#17142B">SPIN</text><path d="M300 52 l-16 -34 h32z" fill="#FF7A59" stroke="#17142B" stroke-width="4" stroke-linejoin="round"/>`;
   $('#wpSvg').innerHTML=h;
-  $$('#wpSvg .seg-p').forEach(g=>{g.onmouseenter=()=>hlWheel(+g.dataset.r);g.onmouseleave=()=>hlWheel(null);g.style.cursor='pointer';g.onclick=()=>editReward(+g.dataset.r)});
+  $$('#wpSvg .seg-p').forEach(g=>{g.onmouseenter=()=>{if(!tsBusy)hlWheel(+g.dataset.r)};g.onmouseleave=()=>{if(!tsBusy)hlWheel(null)};g.style.cursor='pointer';g.onclick=()=>{if(!tsBusy)editReward(+g.dataset.r)}});
 }
+$('#testSpin').onclick=()=>{
+  if(tsBusy)return;tsBusy=true;hlWheel(null);
+  const idx=wPick(),g=$('#wpRot'),start=tsRot,base=((-idx*30)%360+360)%360,jit=(Math.random()-.5)*14;
+  let target=start-(start%360)+360*5+base+jit;if(target-start<360*4)target+=360;
+  const dur=4200,t0=performance.now();let last=Math.floor((start+15)/30);
+  $('#tRes').textContent='Spinning…';
+  (function f(now){const k=Math.min(1,Math.max(0,(now-t0)/dur)),a=start+(target-start)*(1-Math.pow(1-k,4));g.setAttribute('transform',`rotate(${a} 300 300)`);const peg=Math.floor((a+15)/30);if(peg!==last){last=peg;tone(1400+Math.random()*300,.035,'square',.03)}
+    if(k<1)requestAnimationFrame(f);else{tsRot=target%360;g.setAttribute('transform',`rotate(${tsRot} 300 300)`);tsBusy=false;hlWheel(idx);[523,659,784,1047].forEach((fq,n)=>tone(fq,.25,'triangle',.07,n*.08));$('#tRes').innerHTML=`Test spin landed on <b>${esc(PRIZES[idx].name)}</b> (${fmtPct(pctOf(idx))} chance). Not recorded.`;setTimeout(()=>{if(!tsBusy)hlWheel(null)},2600)}})(t0);
+};
 function hlWheel(i){$('#wp').classList.toggle('hov',i!=null);$$('#wpSvg .seg-p').forEach(g=>g.classList.toggle('hl',+g.dataset.r===i));$$('.ri').forEach(c=>c.classList.toggle('hl',+c.dataset.r===i))}
 function editReward(i){const p=PRIZES[i],[fc,tc]=wc(i);
   openModal(`<span class="kick">${svg('gift')}Section ${i+1} of 12</span><h2>Edit reward</h2><p class="lead">Changes go live on the wheel, the prize list and the prize rules straight away.</p>
@@ -1006,14 +1159,15 @@ function editReward(i){const p=PRIZES[i],[fc,tc]=wc(i);
   <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn btn--violet" id="erGo">${svg('check')}Save reward</button></div>`);
   let ic=p.icon;$('#erN').oninput=e=>$('#erC').textContent=e.target.value.length;
   $$('#erI button').forEach(b=>b.onclick=()=>{ic=b.dataset.n;$$('#erI button').forEach(x=>{const on=x===b;x.style.background=on?fc:'';x.style.color=on?tc:'';x.style.borderColor=on?'var(--ink)':''})});
-  $('#erGo').onclick=()=>{const n=$('#erN').value.trim();if(!n){$('#erN').focus();return toast('Add a reward name')}Object.assign(p,{name:n,desc:$('#erD').value.trim(),icon:ic});logA('VTH Admin',`Edited reward section ${i+1}: <b>${esc(n)}</b>`,'settings');closeModal();toast('Reward saved and live on the wheel');rRewards()};
+  $('#erGo').onclick=()=>{const n=$('#erN').value.trim();if(!n){$('#erN').focus();return toast('Add a reward name')}Object.assign(p,{name:n,desc:$('#erD').value.trim(),icon:ic});savePrizes();logA('VTH Admin',`Edited reward section ${i+1}: <b>${esc(n)}</b>`,'settings');closeModal();toast('Reward saved and live on the wheel');rRewards()};
 }
-$('#rwReset').onclick=()=>confirmBox('Reset all rewards?','All 12 sections go back to the default names, descriptions and icons.','Reset rewards','btn--coral',()=>{PRIZES=DEF_PRIZES.map(([name,desc,icon])=>({name,desc,icon}));logA('VTH Admin','Reset rewards to defaults','settings');toast('Rewards reset to defaults');rRewards()});
+$('#rwReset').onclick=()=>confirmBox('Reset all rewards?','All 12 sections go back to the default names, descriptions, icons, order and equal odds.','Reset rewards','btn--coral',()=>{PRIZES=DEF_PRIZES.map(([name,desc,icon])=>({name,desc,icon,w:1}));savePrizes();logA('VTH Admin','Reset rewards to defaults','settings');toast('Rewards reset to defaults');rRewards()});
 
 /* ---------- emails ---------- */
 const TPL={
 code:{t:'Spin code email',sub:'Your VTH thank-you spin code',msg:'Hi {{name}},\n\nThank you for speaking with us today. As a thank-you for being a valued VTH client, here is your personal code to spin our reward wheel.',sign:'Warm regards,\nThe VTH Team',foot:'Your code expires on {{expiry}}. One code, and every section on the wheel is a prize.',cta:'Unlock my spin'},
-rec:{t:'Recurring spin email',sub:'Your new VTH spin is ready',msg:'Hi {{name}},\n\nGood news: your next Thank You Spin is ready. Thanks for continuing to choose VTH.',sign:'Warm regards,\nThe VTH Team',foot:'This code expires on {{expiry}}, when your next spin is due.',cta:'Spin now'},
+rec:{t:'Recurring spin email',sub:'Your new VTH spin is ready',msg:'Hi {{name}},\n\nGood news: your next Thank You Spin is ready. Thanks for continuing to choose VTH.\n\nAs one of our regular clients you get a fresh spin on a schedule, so look out for the next one.',sign:'Warm regards,\nThe VTH Team',foot:'This code expires on {{expiry}}, when your next spin is due.',cta:'Spin now'},
+req:{t:'Spin request alert (to VTH)',sub:'New spin code request from {{name}}',msg:'Hi team,\n\n{{name}} has asked for a Thank You Spin code from the spin page. Their details are below.',sign:'Thank You Spin',foot:'Open the staff portal and press Send code to create and email their code in one step.',cta:'Open spin requests'},
 conf:{t:'Reward confirmation',sub:'You won: {{reward}}',msg:'Hi {{name}},\n\nCongratulations! Your reward is confirmed. The VTH team has been notified and will be in touch to arrange it.',sign:'Warm regards,\nThe VTH Team',foot:'Keep your reference number handy if you contact us about your reward.',cta:'View prize rules'}};
 const DEF_TPL=JSON.parse(JSON.stringify(TPL));
 let eKey='code',dev='d';
@@ -1028,8 +1182,8 @@ const fill=s=>esc(s).replace(/\{\{name\}\}/g,'Sarah').replace(/\{\{expiry\}\}/g,
 function prevMail(){
   const t=TPL[eKey],sub=$('#eSub').value,msg=$('#eMsg').value,sign=$('#eSign').value;
   const paras=msg.split(/\n\s*\n/).map(p=>`<p>${fill(p).replace(/\n/g,'<br>')}</p>`).join('');
-  const mid=eKey==='conf'?`<div class="rwd"><span class="ic" style="background:#FFD23F">${svg('user')}</span><div><b>Free 1:1 Coaching Session</b><div style="font-size:.8rem;color:var(--muted)">Reference <b style="font-family:var(--mono);color:var(--ink)">REF-7K2M9QXA</b></div></div></div>`:`<div class="mc">VTH-7K2M-9QXA-W4TC</div><span class="cta">${t.cta} →</span>`;
-  $('#prev').innerHTML=`<div class="mail"><div class="mh"><b>${fill(sub)}</b>From VTH Rewards &lt;rewards@vth.co.uk&gt; · To Sarah Mitchell</div><div class="bn"><img src="/vth-logo.svg" alt="VTH"><span>THANK YOU SPIN</span></div><div class="mb">${paras}${mid}<p style="font-size:.84rem;color:var(--muted)">${fill(t.foot)}</p><p>${fill(sign).replace(/\n/g,'<br>')}</p></div><div class="mf">VTH · Privacy notice · Prize terms · Unsubscribe</div></div>`;
+  const mid=eKey==='req'?`<div class="rwd" style="display:block"><b>Sarah Mitchell · Brightwave Ltd</b><div style="font-size:.84rem;color:var(--muted)">sarah.mitchell@brightwave.co.uk</div><div style="font-size:.84rem;margin-top:6px">“Spoke to James on Tuesday. Could I have my spin code?”</div></div><span class="cta">${t.cta} →</span>`:eKey==='conf'?`<div class="rwd"><span class="ic" style="background:#FFD23F">${svg('user')}</span><div><b>Free 1:1 Coaching Session</b><div style="font-size:.8rem;color:var(--muted)">Reference <b style="font-family:var(--mono);color:var(--ink)">REF-7K2M9QXA</b></div></div></div>`:`<div class="mc">VTH-7K2M-9QXA-W4TC</div><span class="cta">${t.cta} →</span>`;
+  $('#prev').innerHTML=`<div class="mail"><div class="mh"><b>${fill(sub)}</b>From VTH Rewards &lt;rewards@vth.co.uk&gt; · To ${eKey==='req'?'neil@vocationaltraininghub.com':'Sarah Mitchell'}</div><div class="bn"><img src="/vth-logo.svg" alt="VTH"><span>THANK YOU SPIN</span></div><div class="mb">${paras}${mid}<p style="font-size:.84rem;color:var(--muted)">${fill(t.foot)}</p><p>${fill(sign).replace(/\n/g,'<br>')}</p></div><div class="mf">VTH · Privacy notice · Prize terms · Unsubscribe</div></div>`;
 }
 ['eSub','eMsg','eSign'].forEach(id=>$('#'+id).addEventListener('input',()=>{$('#eSaved').style.visibility='hidden';prevMail()}));
 $$('.tokens button').forEach(b=>b.onclick=()=>{const ta=$('#eMsg'),s=ta.selectionStart,v=ta.value;ta.value=v.slice(0,s)+b.dataset.t+v.slice(ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=s+b.dataset.t.length;ta.dispatchEvent(new Event('input'))});
@@ -1039,7 +1193,7 @@ $('#eReset').onclick=()=>{TPL[eKey]=JSON.parse(JSON.stringify(DEF_TPL[eKey]));rE
 
 /* ---------- activity ---------- */
 let aTab='all';
-const ATL={all:'All',codes:'Codes',emails:'Emails',spins:'Spins',accepted:'Accepted',fulfilment:'Fulfilment',recurring:'Recurring',settings:'Settings'};
+const ATL={all:'All',codes:'Codes',requests:'Requests',emails:'Emails',spins:'Spins',accepted:'Accepted',fulfilment:'Fulfilment',recurring:'Recurring',settings:'Settings'};
 function rAct(){
   $('#aTabs').innerHTML=Object.entries(ATL).map(([k,v])=>`<button data-k="${k}" class="${k===aTab?'on':''}">${v}<em>${k==='all'?ACT.length:ACT.filter(a=>a.type===k).length}</em></button>`).join('');
   $$('#aTabs button').forEach(b=>b.onclick=()=>{aTab=b.dataset.k;rAct()});
@@ -1055,6 +1209,7 @@ const LEGAL={
 terms:{t:'Terms & Conditions',title:'Terms & Conditions',body:'# Thank You Spin Terms & Conditions\n\nThese terms apply to the Thank You Spin promotion run by Vocational Training Hub (“VTH”).\n\n## Eligibility\n\n- Open to existing VTH clients who receive a valid one-time code.\n- Codes are personal and cannot be transferred or sold.\n\n## How it works\n\nEach code unlocks one or two spins of the reward wheel. Every section is a prize, and each has an equal chance of being selected.\n\n## Changes\n\nVTH may update or end the promotion at any time. Prizes already accepted will still be honoured.',pub:NOW-3*DAY,pdf:''},
 privacy:{t:'Privacy Notice',title:'Privacy Notice',body:'# Privacy Notice\n\nThis notice explains how VTH uses your information when you take part in Thank You Spin.\n\n## What we collect\n\n- Your name, organisation and email address\n- Your code, spin result and reward reference\n\n## Why we use it\n\nTo send your code, record your reward and arrange fulfilment. We do not use it for unrelated marketing.\n\n## Your rights\n\nUnder UK GDPR you can ask to see, correct or delete your data. Contact your VTH advisor.',pub:NOW-3*DAY,pdf:''},
 rules:{t:'Prize Rules',title:'Prize Rules',body:'# Prize Rules\n\n## The wheel\n\nThe wheel has 12 equal sections. Each section is a prize with a 1 in 12 chance.\n\n## Two-spin codes\n\nAfter the first spin you can accept your prize or use your second spin. The second spin replaces the first and is final.\n\n## Claiming\n\n- Accept your prize to receive a reference number and confirmation email.\n- VTH will contact you to arrange your reward.\n- Prizes have no cash alternative.',pub:NOW-3*DAY,pdf:''}};
+(function(){const st=getStore().legal;if(st)for(const k in st)if(LEGAL[k])Object.assign(LEGAL[k],st[k])})();
 let lKey='terms';
 function md2html(s){return esc(s).split(/\n\s*\n/).map(b=>{if(/^# /.test(b))return`<h1>${b.slice(2)}</h1><p class="upd">Last updated ${fmtD(LEGAL[lKey].pub)}</p>`;if(/^## /.test(b))return`<h2>${b.slice(3)}</h2>`;if(/^- /m.test(b))return'<ul>'+b.split('\n').filter(l=>l.trim()).map(l=>`<li>${l.replace(/^- /,'')}</li>`).join('')+'</ul>';return`<p>${b.replace(/\n/g,'<br>')}</p>`}).join('')}
 function rLegal(){
@@ -1067,7 +1222,7 @@ function rLegal(){
 $('#lBody').addEventListener('input',e=>{$('#lPrev').innerHTML=md2html(e.target.value);$('#lPubAt').textContent='Unpublished changes'});
 $('#lTitle').addEventListener('input',()=>$('#lPubAt').textContent='Unpublished changes');
 $('#pdfIn').onchange=e=>{const f=e.target.files[0];if(f){LEGAL[lKey].pdf=f.name;$('#pdfName').textContent=f.name;toast('PDF attached: '+f.name)}};
-$('#lPub').onclick=()=>{Object.assign(LEGAL[lKey],{title:$('#lTitle').value,body:$('#lBody').value,pub:Date.now()});logA('VTH Admin',`Published ${LEGAL[lKey].t}`,'settings');toast(LEGAL[lKey].t+' published');rLegal()};
+$('#lPub').onclick=()=>{Object.assign(LEGAL[lKey],{title:$('#lTitle').value,body:$('#lBody').value,pub:Date.now()});setStore({legal:Object.fromEntries(Object.entries(LEGAL).map(([k,v])=>[k,{title:v.title,body:v.body,pub:v.pub}]))});logA('VTH Admin',`Published ${LEGAL[lKey].t}`,'settings');toast(LEGAL[lKey].t+' published');rLegal()};
 
 /* ---------- team ---------- */
 function rTeam(){
