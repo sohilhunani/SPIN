@@ -192,7 +192,7 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
     ]);
     if (!inHours()) msgs.push({ f: 'bot', t: 'We’re offline now; we’ll reply by email and here.', at: Date.now() + 2 });
     const store = getStore(), chats = store.chats || [];
-    chats.unshift({ id, name: S.name, email: S.email, ctx: CTX, where: CTX === 'staff' ? 'Staff portal' : 'Spin page', topic: S.topic || 'General question', prio: S.prio || msgs.some(m => m.f === 'user' && PRIORITY.test(m.t)), status: 'new', who: '', at: Date.now() - 1, last: Date.now(), msgs });
+    chats.unshift({ id, name: S.name, email: S.email, ctx: CTX, type: CTX === 'staff' ? 'Staff' : 'Visitor', where: CTX === 'staff' ? 'Staff portal' : 'Spin page', topic: S.topic || 'General question', prio: S.prio || msgs.some(m => m.f === 'user' && PRIORITY.test(m.t)), status: 'new', who: '', at: Date.now() - 1, last: Date.now(), msgs });
     setStore({ chats });
     S.stage = 'handed'; S.hand = id; S.msgs = []; save(); render();
   }

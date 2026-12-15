@@ -595,9 +595,9 @@ main.main{padding:16px 16px 50px}
         <div class="filters">
           <label class="search"><span data-i="search"></span><input id="lcQ" placeholder="Search name, email or topic" aria-label="Search live chats"></label>
           <select class="inp" id="lcPrio" aria-label="Filter by priority"><option value="">All chats</option><option value="1">Priority only</option></select>
-          <select class="inp" id="lcWhere" aria-label="Filter by page"><option value="">All pages</option><option>Spin page</option><option>Staff portal</option></select>
+          <select class="inp" id="lcWhere" aria-label="Filter by page"><option value="">All users</option><option value="Spin page">Visitors (spin page)</option><option value="Staff portal">Staff</option></select>
         </div>
-        <div class="tw"><table><thead><tr><th>Visitor</th><th>Topic</th><th>From</th><th>Assigned</th><th>Last message</th><th>Status</th></tr></thead><tbody id="lcBody"></tbody></table></div>
+        <div class="tw"><table><thead><tr><th>Visitor</th><th>Topic</th><th>User</th><th>Assigned</th><th>Last message</th><th>Status</th></tr></thead><tbody id="lcBody"></tbody></table></div>
         <div class="tfoot" id="lcFoot"></div>
       </div>
     </section>
@@ -658,9 +658,8 @@ main.main{padding:16px 16px 50px}
     <!-- ACTIVITY -->
     <section class="view" id="v-prompts">
       <div class="ph">
-        <div><h1>Prompts</h1><p>Every instruction the AI features use. Editing a prompt saves a new version, so you can always go back.</p></div>
-        <div class="acts"><button class="btn btn--violet" id="prAdd"><span data-i="plus"></span>Add prompt</button></div>
-      </div>
+        <div><h1>Prompts</h1><p>Every instruction the AI features use. Prompts are built in: you can edit, duplicate, hide or restore them. Editing saves a new version, so you can always go back.</p></div>
+              </div>
       <div class="card">
         <div class="filters">
           <label class="search"><span data-i="search"></span><input id="prQ" placeholder="Search prompts" aria-label="Search prompts"></label>
@@ -1320,6 +1319,8 @@ function loadChats(){const st=getStore();if(!st.chatSeed){const all=(Array.isArr
 function saveChat(c){const all=loadChats();const i=all.findIndex(x=>x.id===c.id);if(i>-1)all[i]=c;else all.unshift(c);setStore({chats:all})}
 const lcPill=s=>`<span class="pill p-${s}">${LCS[s]}</span>`;
 const prioPill='<span class="pill p-prio">Priority</span>';
+const uType=c=>c.type||(c.ctx==='staff'||c.where==='Staff portal'?'Staff':'Visitor');
+const typeTag=c=>`<span class="tag">${uType(c)}</span>`;
 let lcState={st:'',q:'',prio:'',where:'',page:0};
 function rChats(){
   const all=loadChats().slice().sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||b.last-a.last);
@@ -1329,7 +1330,7 @@ function rChats(){
   const list=all.filter(c=>(!lcState.st||c.status===lcState.st)&&(!lcState.prio||c.prio)&&(!lcState.where||c.where===lcState.where)&&(!q||(c.name+' '+c.email+' '+c.topic).toLowerCase().includes(q)));
   const P=pageOf(list,lcState.page);lcState.page=P.pg;
   drawPager($('#lcFoot'),P.pg,P.pages,list.length,'chats',n=>{lcState.page=n;rChats()});
-  $('#lcBody').innerHTML=list.length?P.rows.map(c=>{const lm=c.msgs[c.msgs.length-1]||{};return`<tr><td><button class="rowbtn" data-lc="${esc(c.id)}">${esc(c.name)}</button><div class="sm">${esc(c.email)}</div></td><td><div style="max-width:260px">${esc(c.topic)}</div>${c.prio?prioPill:''}</td><td><span class="sm">${esc(c.where)}</span></td><td>${c.who?esc(c.who):'<span class="sm">Unassigned</span>'}</td><td><div class="sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lm.t||'')}</div><div class="sm">${ago(c.last)}</div></td><td>${lcPill(c.status)}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('msg')}</div><b>No chats here</b>When the assistant hands a chat to a person, it shows up here.</div></td></tr>`;
+  $('#lcBody').innerHTML=list.length?P.rows.map(c=>{const lm=c.msgs[c.msgs.length-1]||{};return`<tr><td><button class="rowbtn" data-lc="${esc(c.id)}">${esc(c.name)}</button><div class="sm">${esc(c.email)}</div></td><td><div style="max-width:260px">${esc(c.topic)}</div>${c.prio?prioPill:''}</td><td>${typeTag(c)}<div class="sm" style="margin-top:4px">${esc(c.where)}</div></td><td>${c.who?esc(c.who):'<span class="sm">Unassigned</span>'}</td><td><div class="sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lm.t||'')}</div><div class="sm">${ago(c.last)}</div></td><td>${lcPill(c.status)}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('msg')}</div><b>No chats here</b>When the assistant hands a chat to a person, it shows up here.</div></td></tr>`;
   $$('[data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));
 }
 $('#lcQ').oninput=e=>{lcState.q=e.target.value;lcState.page=0;rChats()};
@@ -1338,7 +1339,7 @@ $('#lcWhere').onchange=e=>{lcState.where=e.target.value;lcState.page=0;rChats()}
 function chatModal(id){
   const c=loadChats().find(x=>x.id===id);if(!c)return;
   const lab={user:c.name,bot:'Assistant',staff:''};
-  openModal(`<span class="kick">${svg('msg')}Live chat · ${esc(c.id)}</span><h2>${esc(c.name)}</h2><p class="lead" style="margin-bottom:6px">${esc(c.email)} · ${esc(c.where)} · started ${ago(c.at)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${lcPill(c.status)}${c.prio?prioPill:''}<span class="tag">${esc(c.topic)}</span></div>
+  openModal(`<span class="kick">${svg('msg')}Live chat · ${esc(c.id)}</span><h2>${esc(c.name)}</h2><p class="lead" style="margin-bottom:6px">${esc(c.email)} · ${esc(c.where)} · started ${ago(c.at)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${lcPill(c.status)}${c.prio?prioPill:''}${typeTag(c)}<span class="tag">${esc(c.topic)}</span></div>
   <div class="cvx" id="lcT">${c.msgs.map(m=>m.f==='sys'?`<div class="sys">${esc(m.t)}</div>`:`<div class="b ${m.f}"><small>${esc(m.f==='staff'?(m.by||'VTH team'):lab[m.f])}</small>${esc(m.t)}</div>`).join('')}</div>
   <div class="mrow"><div><label class="f" for="lcWho">Assign to</label><select class="inp" id="lcWho"><option value="">Unassigned</option>${STAFF.filter(s=>s.st!=='invited').map(s=>`<option ${c.who===s.n?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label class="f" for="lcSt">Status</label><select class="inp" id="lcSt">${Object.keys(LCS).map(k=>`<option value="${k}" ${c.status===k?'selected':''}>${LCS[k]}</option>`).join('')}</select></div></div>
   <label class="f" for="lcR">Reply</label><textarea class="inp" id="lcR" style="min-height:90px" placeholder="Write a reply. ${esc(c.name.split(' ')[0])} sees it in their chat."></textarea>
@@ -1351,7 +1352,7 @@ function chatModal(id){
 function rDChat(){
   const all=loadChats().filter(c=>c.status==='new'||c.status==='open').sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||b.last-a.last);
   $('#dChatCnt').textContent=all.length;
-  $('#dChatList').innerHTML=all.length?all.slice(0,3).map(c=>`<div class="req"><span class="ic">${svg('msg')}</span><div class="tx"><b>${esc(c.name)}</b><small>${esc(c.topic)} · ${ago(c.last)}</small></div><div class="ra">${c.prio?prioPill:''}${lcPill(c.status)}<button class="btn btn--sm" data-lc="${esc(c.id)}">Open</button></div></div>`).join(''):`<div class="empty"><b>No open chats</b>Handed-over chats will appear here.</div>`;
+  $('#dChatList').innerHTML=all.length?all.slice(0,3).map(c=>`<div class="req"><span class="ic">${svg('msg')}</span><div class="tx"><b>${esc(c.name)} ${typeTag(c)}</b><small>${esc(c.topic)} · ${ago(c.last)}</small></div><div class="ra">${c.prio?prioPill:''}${lcPill(c.status)}<button class="btn btn--sm" data-lc="${esc(c.id)}">Open</button></div></div>`).join(''):`<div class="empty"><b>No open chats</b>Handed-over chats will appear here.</div>`;
   $$('#dChatList [data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));
 }
 addEventListener('storage',e=>{if(e.key!==STORE||!document.body.classList.contains('authed'))return;navCount();const v=(location.hash.match(/#\/(\w+)/)||[])[1];if(v==='chats')rChats();if(v==='dashboard'||!v)rDChat()});
@@ -1392,7 +1393,7 @@ function rPrompts(){
 $('#prQ').oninput=e=>{prState.q=e.target.value;prState.page=0;rPrompts()};
 $('#prF').onchange=e=>{prState.f=e.target.value;prState.page=0;rPrompts()};
 $('#prS').onchange=e=>{prState.s=e.target.value;prState.page=0;rPrompts()};
-$('#prAdd').onclick=()=>editPrompt(null);
+
 function promptModal(id){
   const p=loadPrompts().find(x=>x.id===id);if(!p)return;const v=curV(p),vars=varsOf(v.text);
   openModal(`<span class="kick">${svg('prompt')}Prompt · v${v.v}</span><h2>${esc(p.name)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${prPill(p.status)}<span class="tag">${esc(p.feature)}</span></div>
