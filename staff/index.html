@@ -402,6 +402,31 @@ main.main{padding:16px 16px 50px}
 .req .tx q{display:block;font-size:.82rem;color:var(--ink-2);margin-top:4px}
 .req .ra{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.req{flex-wrap:wrap;align-items:flex-start}.req .tx{flex:1 1 0}.req .ra{width:100%;justify-content:flex-start}}
+.ov{grid-template-columns:minmax(0,1fr)}
+.modal .tw{max-width:100%}
+.stat.fb{cursor:pointer;text-align:left;width:100%;transition:transform .15s}
+.stat.fb:hover{transform:translateY(-2px)}
+.stat.fb.on{background:var(--yellow-l);box-shadow:var(--sh)}
+.p-open{background:var(--mint-l);color:#0F6B45}.p-waiting{background:var(--yellow-l);color:#7A5B00}.p-closed{background:#F1EFF6;color:var(--muted)}
+.p-live{background:var(--mint-l);color:#0F6B45}.p-draft{background:var(--yellow-l);color:#7A5B00}.p-hidden{background:#F1EFF6;color:var(--muted)}
+.p-prio{background:var(--coral-l);color:#A63A1C}
+.rowbtn{font:700 .9rem/1.3 var(--sans);text-align:left;color:var(--ink)}
+.rowbtn:hover{color:var(--violet)}
+.cvx{background:var(--lav);border:var(--bw) solid var(--ink);border-radius:14px;padding:12px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}
+.cvx .b{max-width:85%;padding:8px 11px;border-radius:13px;border:1.5px solid var(--ink);font-size:.86rem;white-space:pre-wrap;word-wrap:break-word}
+.cvx .b small{display:block;font:700 .66rem/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-bottom:2px}
+.cvx .user{align-self:flex-end;background:var(--violet);color:#fff}
+.cvx .bot{align-self:flex-start;background:#fff}
+.cvx .staff{align-self:flex-start;background:var(--mint-l)}
+.cvx .sys{align-self:center;font-size:.76rem;color:var(--muted);text-align:center}
+.ptxt{background:var(--lav);border:var(--bw) solid var(--ink);border-radius:14px;padding:14px;white-space:pre-wrap;font:500 .86rem/1.6 var(--mono,ui-monospace,monospace);margin:8px 0 14px;word-wrap:break-word}
+.ptxt mark,.vchip{background:var(--yellow);color:var(--ink);border-radius:6px;padding:1px 5px;font-weight:700}
+.vchip{display:inline-block;margin:0 6px 6px 0;font:700 .78rem/1.4 var(--mono,ui-monospace,monospace);border:1.5px solid var(--ink)}
+.mrow{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.mrow>div{flex:1;min-width:160px}
+.mh{font:800 .78rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.chkl{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem}
+.chkl label{display:flex;gap:7px;align-items:center}
 .reqnote{display:flex;gap:10px;align-items:center;background:var(--yellow-l);border:var(--bw) solid var(--ink);border-radius:14px;padding:12px 14px;font-size:.86rem;margin-bottom:18px}
 .reqnote .i{flex:none}
 .oddsbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--mint-l);border:var(--bw) solid var(--ink);border-radius:14px;padding:12px 14px;font-size:.86rem;margin-bottom:18px}
@@ -469,9 +494,11 @@ main.main{padding:16px 16px 50px}
       <a href="#/dashboard" data-v="dashboard"><span data-i="grid"></span>Dashboard</a>
       <a href="#/codes" data-v="codes"><span data-i="key"></span>Codes &amp; history<span class="cnt" id="navCnt"></span></a>
       <a href="#/requests" data-v="requests"><span data-i="ticket"></span>Spin requests<span class="cnt" id="reqCnt"></span></a>
+      <a href="#/chats" data-v="chats"><span data-i="msg"></span>Live chats<span class="cnt" id="chatCnt"></span></a>
       <a href="#/recurring" data-v="recurring"><span data-i="repeat"></span>Recurring spins</a>
       <a href="#/rewards" data-v="rewards"><span data-i="gift"></span>Reward settings</a>
       <a href="#/emails" data-v="emails"><span data-i="mail"></span>Email templates</a>
+      <a href="#/prompts" data-v="prompts"><span data-i="prompt"></span>Prompts</a>
       <a href="#/activity" data-v="activity"><span data-i="list"></span>Activity log</a>
       <a href="#/legal" data-v="legal"><span data-i="scale"></span>Legal pages</a>
       <a href="#/team" data-v="team"><span data-i="users"></span>Team &amp; settings</a>
@@ -497,6 +524,7 @@ main.main{padding:16px 16px 50px}
         <div class="seg" id="range"><button data-r="7">7 days</button><button data-r="14" class="on">14 days</button><button data-r="30">30 days</button></div>
       </div>
       <div class="stats" id="stats"></div>
+      <div class="card reqc" id="dChat"><div class="card-h"><h3>Live chats</h3><span class="cntb" id="dChatCnt">0</span></div><div class="card-b"><p style="font-size:.82rem;color:var(--muted);font-weight:600;display:flex;gap:7px;align-items:center"><span data-i="msg"></span>Chats the assistant handed over to the team</p><div id="dChatList"></div><a class="link" href="#/chats" style="margin-top:10px">View all live chats<span data-i="arrow"></span></a></div></div>
       <div class="card reqc" id="dReq"><div class="card-h"><h3>Spin requests</h3><span class="cntb" id="dReqCnt">0</span></div><div class="card-b"><p style="font-size:.82rem;color:var(--muted);font-weight:600;display:flex;gap:7px;align-items:center"><span data-i="ticket"></span>Clients who pressed “Request a code” on the spin page</p><div id="dReqList"></div><a class="link" href="#/requests" style="margin-top:10px">Open all spin requests<span data-i="arrow"></span></a></div></div>
       <div class="dgrid">
         <div class="card">
@@ -557,6 +585,23 @@ main.main{padding:16px 16px 50px}
       </div>
     </section>
 
+    <section class="view" id="v-chats">
+      <div class="ph">
+        <div><h1>Live chats</h1><p>Chats the assistant handed over to a person, from the spin page and this portal. Reply here and the visitor sees it in their chat.</p></div>
+        <div class="acts"><a class="btn" href="#/prompts"><span data-i="prompt"></span>Assistant prompt</a></div>
+      </div>
+      <div class="stats" id="lcStats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="card">
+        <div class="filters">
+          <label class="search"><span data-i="search"></span><input id="lcQ" placeholder="Search name, email or topic" aria-label="Search live chats"></label>
+          <select class="inp" id="lcPrio" aria-label="Filter by priority"><option value="">All chats</option><option value="1">Priority only</option></select>
+          <select class="inp" id="lcWhere" aria-label="Filter by page"><option value="">All pages</option><option>Spin page</option><option>Staff portal</option></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Visitor</th><th>Topic</th><th>From</th><th>Assigned</th><th>Last message</th><th>Status</th></tr></thead><tbody id="lcBody"></tbody></table></div>
+        <div class="tfoot" id="lcFoot"></div>
+      </div>
+    </section>
+
     <section class="view" id="v-recurring">
       <div class="ph">
         <div><h1>Recurring spins</h1><p>Allocate spins automatically on a schedule. Each period the system creates a brand-new unique code and emails it. Nothing to remember.</p></div>
@@ -611,6 +656,22 @@ main.main{padding:16px 16px 50px}
     </section>
 
     <!-- ACTIVITY -->
+    <section class="view" id="v-prompts">
+      <div class="ph">
+        <div><h1>Prompts</h1><p>Every instruction the AI features use. Editing a prompt saves a new version, so you can always go back.</p></div>
+        <div class="acts"><button class="btn btn--violet" id="prAdd"><span data-i="plus"></span>Add prompt</button></div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <label class="search"><span data-i="search"></span><input id="prQ" placeholder="Search prompts" aria-label="Search prompts"></label>
+          <select class="inp" id="prF" aria-label="Filter by feature"><option value="">All features</option></select>
+          <select class="inp" id="prS" aria-label="Filter by status"><option value="">Any status</option><option>Live</option><option>Draft</option><option>Hidden</option></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Name</th><th>Feature</th><th>Where used</th><th>Version</th><th>Status</th><th>Last edited</th></tr></thead><tbody id="prBody"></tbody></table></div>
+        <div class="tfoot" id="prFoot"></div>
+      </div>
+    </section>
+
     <section class="view" id="v-activity">
       <div class="ph">
         <div><h1>Activity log</h1><p>A complete audit trail of code, reward and settings changes: who did what, and when.</p></div>
@@ -730,6 +791,8 @@ video:'<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="
 award:'<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
 crown:'<path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/>',
 armchair:'<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2M19 18v2"/>',
+msg:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/>',
+prompt:'<path d="M4 5h16v11H8l-4 4Z"/><path d="m9 9 2 2-2 2M13 13h3"/>',
 spin:'<circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>'
 };
 const svg=(n,c='i',sw=2.2)=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[n]||''}</svg>`;
@@ -862,7 +925,7 @@ function enter(){document.body.classList.add('authed');if(!location.hash||locati
 $('#logout').onclick=()=>{sessionStorage.removeItem('vthStaff');document.body.classList.remove('authed','navopen');location.hash='';toast('Signed out')};
 
 /* ---------- routing ---------- */
-const VIEWS=['dashboard','codes','requests','recurring','rewards','emails','activity','legal','team'];
+const VIEWS=['dashboard','codes','requests','chats','recurring','rewards','emails','prompts','activity','legal','team'];
 function route(){
   if(!document.body.classList.contains('authed'))return;
   let v=(location.hash.match(/#\/(\w+)/)||[])[1];if(!VIEWS.includes(v))v='dashboard';
@@ -870,14 +933,14 @@ function route(){
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   document.body.classList.remove('navopen');
   navCount();
-  ({dashboard:rDash,codes:rCodes,requests:rReq,recurring:rRec,rewards:rRewards,emails:rEmails,activity:rAct,legal:rLegal,team:rTeam})[v]();
+  ({dashboard:()=>{rDash();rDChat()},codes:rCodes,requests:rReq,chats:rChats,prompts:rPrompts,recurring:rRec,rewards:rRewards,emails:rEmails,activity:rAct,legal:rLegal,team:rTeam})[v]();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 $('#burger').onclick=()=>document.body.classList.add('navopen');
 $('#scrim').onclick=()=>document.body.classList.remove('navopen');
 $('#gSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){cState.q=e.target.value;cState.page=0;location.hash='#/codes';$('#cSearch').value=e.target.value;rCodes()}});
-function navCount(){const n=CODES.filter(c=>c.status==='active').length;$('#navCnt').textContent=n;$('#navCnt').style.display=n?'':'none';const q=REQS.filter(r=>r.status==='new').length;$('#reqCnt').textContent=q;$('#reqCnt').style.display=q?'':'none'}
+function navCount(){const n=CODES.filter(c=>c.status==='active').length;$('#navCnt').textContent=n;$('#navCnt').style.display=n?'':'none';const q=REQS.filter(r=>r.status==='new').length;$('#reqCnt').textContent=q;$('#reqCnt').style.display=q?'':'none';const lc=loadChats().filter(c=>c.status==='new').length;$('#chatCnt').textContent=lc;$('#chatCnt').style.display=lc?'':'none'}
 
 /* ---------- dashboard ---------- */
 let range=14;
@@ -1245,6 +1308,122 @@ $('#lTitle').addEventListener('input',()=>$('#lPubAt').textContent='Unpublished 
 $('#pdfIn').onchange=e=>{const f=e.target.files[0];if(f){LEGAL[lKey].pdf=f.name;$('#pdfName').textContent=f.name;toast('PDF attached: '+f.name)}};
 $('#lPub').onclick=()=>{Object.assign(LEGAL[lKey],{title:$('#lTitle').value,body:$('#lBody').value,pub:Date.now()});setStore({legal:Object.fromEntries(Object.entries(LEGAL).map(([k,v])=>[k,{title:v.title,body:v.body,pub:v.pub}]))});logA('VTH Admin',`Published ${LEGAL[lKey].t}`,'settings');toast(LEGAL[lKey].t+' published');rLegal()};
 
+/* ---------- live chats (G2) ---------- */
+const LCS={new:'New',open:'Open',waiting:'Waiting',closed:'Closed'};
+const SEEDCHATS=(()=>{const m=(f,t,mins,by)=>({f,t,at:NOW-mins*6e4,...(by?{by}:{})});return[
+ {id:'LC-4K2P9A',name:'Hannah Scott',email:'hannah.scott@brightpath.co.uk',where:'Spin page',topic:'My code says it’s already used',prio:false,status:'new',who:'',at:NOW-42*6e4,last:NOW-40*6e4,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',43),m('user','My code says it’s already used but I haven’t spun yet',42),m('bot','Each code works once. If yours says it’s used or expired, press “Talk to a person” and the team will check it for you.',42),m('user','Talk to a person',41),m('sys','Handed over to the team · Hannah Scott',40),m('bot','Thanks, Hannah. A member of the team will reply here.',40)]},
+ {id:'LC-7H1QX3',name:'Daniel Okafor',email:'d.okafor@northgatecare.com',where:'Spin page',topic:'Urgent: prize voucher not arrived',prio:true,status:'open',who:'Jaz',at:NOW-5*3600e3,last:NOW-4.6*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',301),m('user','Urgent: I accepted my prize 2 weeks ago and the voucher hasn’t arrived',300),m('bot','I’m not sure about that one. I’ll pass this to the team.',300),m('sys','Handed over to the team · Daniel Okafor',299),m('bot','Thanks, Daniel. A member of the team will reply here.',299),m('staff','Hi Daniel, sorry about that. Can you send me your reference number so I can chase it?',280,'Jaz')]},
+ {id:'LC-2M8ZRT',name:'Priya Shah',email:'priya@northgatecare.com',where:'Spin page',topic:'Can I swap my prize?',prio:false,status:'waiting',who:'VTH Admin',at:NOW-26*3600e3,last:NOW-25*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',1561),m('user','Can I swap my prize for a different one?',1560),m('bot','I’m not sure about that one. I’ll pass this to the team.',1560),m('sys','Handed over to the team · Priya Shah',1559),m('bot','Thanks, Priya. A member of the team will reply here.',1559),m('staff','Hi Priya, prizes can’t be swapped, but your advisor can tell you about other offers. Shall I ask them to call you?',1500,'VTH Admin')]},
+ {id:'LC-9C5WLD',name:'Tom Okafor',email:'tom@apexlogistics.com',where:'Spin page',topic:'How do I claim my prize?',prio:false,status:'closed',who:'Jaz',at:NOW-3*864e5,last:NOW-2.9*864e5,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',4321),m('user','Talk to a person',4320),m('bot','Of course. So the team can reply, what’s your name and email?',4320),m('sys','Handed over to the team · Tom Okafor',4319),m('bot','Thanks, Tom. A member of the team will reply here.',4319),m('user','Where do I claim my prize?',4318),m('staff','Hi Tom, press Accept after your spin and you’ll get a reference number by email. We’ll be in touch to arrange it.',4200,'Jaz'),m('user','Got it, thanks!',4190)]}
+]})();
+function loadChats(){const st=getStore();if(!st.chatSeed){const all=(Array.isArray(st.chats)?st.chats:[]).concat(SEEDCHATS);setStore({chats:all,chatSeed:1});return all}return st.chats||[]}
+function saveChat(c){const all=loadChats();const i=all.findIndex(x=>x.id===c.id);if(i>-1)all[i]=c;else all.unshift(c);setStore({chats:all})}
+const lcPill=s=>`<span class="pill p-${s}">${LCS[s]}</span>`;
+const prioPill='<span class="pill p-prio">Priority</span>';
+let lcState={st:'',q:'',prio:'',where:'',page:0};
+function rChats(){
+  const all=loadChats().slice().sort((a,b)=>b.last-a.last);
+  $('#lcStats').innerHTML=Object.keys(LCS).map(k=>{const n=all.filter(c=>c.status===k).length;const ic={new:['bell','var(--yellow-l)'],open:['msg','var(--mint-l)'],waiting:['clock','var(--lav-2)'],closed:['check','#F1EFF6']}[k];return`<button class="card stat fb${lcState.st===k?' on':''}" data-lst="${k}" aria-pressed="${lcState.st===k}"><span class="ic" style="background:${ic[1]}">${svg(ic[0])}</span><div class="lbl">${LCS[k]}</div><div class="num">${n}</div></button>`}).join('');
+  $$('[data-lst]').forEach(b=>b.onclick=()=>{lcState.st=lcState.st===b.dataset.lst?'':b.dataset.lst;lcState.page=0;rChats()});
+  const q=lcState.q.toLowerCase();
+  const list=all.filter(c=>(!lcState.st||c.status===lcState.st)&&(!lcState.prio||c.prio)&&(!lcState.where||c.where===lcState.where)&&(!q||(c.name+' '+c.email+' '+c.topic).toLowerCase().includes(q)));
+  const P=pageOf(list,lcState.page);lcState.page=P.pg;
+  drawPager($('#lcFoot'),P.pg,P.pages,list.length,'chats',n=>{lcState.page=n;rChats()});
+  $('#lcBody').innerHTML=list.length?P.rows.map(c=>{const lm=c.msgs[c.msgs.length-1]||{};return`<tr><td><button class="rowbtn" data-lc="${esc(c.id)}">${esc(c.name)}</button><div class="sm">${esc(c.email)}</div></td><td><div style="max-width:260px">${esc(c.topic)}</div>${c.prio?prioPill:''}</td><td><span class="sm">${esc(c.where)}</span></td><td>${c.who?esc(c.who):'<span class="sm">Unassigned</span>'}</td><td><div class="sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lm.t||'')}</div><div class="sm">${ago(c.last)}</div></td><td>${lcPill(c.status)}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('msg')}</div><b>No chats here</b>When the assistant hands a chat to a person, it shows up here.</div></td></tr>`;
+  $$('[data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));
+}
+$('#lcQ').oninput=e=>{lcState.q=e.target.value;lcState.page=0;rChats()};
+$('#lcPrio').onchange=e=>{lcState.prio=e.target.value;lcState.page=0;rChats()};
+$('#lcWhere').onchange=e=>{lcState.where=e.target.value;lcState.page=0;rChats()};
+function chatModal(id){
+  const c=loadChats().find(x=>x.id===id);if(!c)return;
+  const lab={user:c.name,bot:'Assistant',staff:''};
+  openModal(`<span class="kick">${svg('msg')}Live chat · ${esc(c.id)}</span><h2>${esc(c.name)}</h2><p class="lead" style="margin-bottom:6px">${esc(c.email)} · ${esc(c.where)} · started ${ago(c.at)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${lcPill(c.status)}${c.prio?prioPill:''}<span class="tag">${esc(c.topic)}</span></div>
+  <div class="cvx" id="lcT">${c.msgs.map(m=>m.f==='sys'?`<div class="sys">${esc(m.t)}</div>`:`<div class="b ${m.f}"><small>${esc(m.f==='staff'?(m.by||'VTH team'):lab[m.f])}</small>${esc(m.t)}</div>`).join('')}</div>
+  <div class="mrow"><div><label class="f" for="lcWho">Assign to</label><select class="inp" id="lcWho"><option value="">Unassigned</option>${STAFF.filter(s=>s.st!=='invited').map(s=>`<option ${c.who===s.n?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label class="f" for="lcSt">Status</label><select class="inp" id="lcSt">${Object.keys(LCS).map(k=>`<option value="${k}" ${c.status===k?'selected':''}>${LCS[k]}</option>`).join('')}</select></div></div>
+  <label class="f" for="lcR">Reply</label><textarea class="inp" id="lcR" style="min-height:90px" placeholder="Write a reply. ${esc(c.name.split(' ')[0])} sees it in their chat."></textarea>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn" data-close>Close</button><button class="btn btn--violet" id="lcSend">${svg('send')}Send reply</button></div>`,true);
+  const t=$('#lcT');t.scrollTop=t.scrollHeight;
+  $('#lcWho').onchange=e=>{c.who=e.target.value;if(c.who&&c.status==='new')c.status='open';saveChat(c);logA('VTH Admin',c.who?`Assigned ${esc(c.name)}’s live chat to ${esc(c.who)}`:`Unassigned ${esc(c.name)}’s live chat`,'settings');toast(c.who?'Assigned to '+c.who:'Chat unassigned');$('#lcSt').value=c.status;rChats();navCount()};
+  $('#lcSt').onchange=e=>{c.status=e.target.value;saveChat(c);logA('VTH Admin',`Marked ${esc(c.name)}’s live chat as ${LCS[c.status].toLowerCase()}`,'settings');toast('Status: '+LCS[c.status]);rChats();navCount()};
+  $('#lcSend').onclick=()=>{const v=$('#lcR').value.trim();if(!v){$('#lcR').focus();return toast('Write a reply first')}c.msgs.push({f:'staff',t:v,by:'VTH Admin',at:Date.now()});c.last=Date.now();if(!c.who)c.who='VTH Admin';c.status='waiting';saveChat(c);logA('VTH Admin',`Replied to ${esc(c.name)}’s live chat`,'settings');toast('Reply sent to '+c.name);rChats();navCount();chatModal(c.id)};
+}
+function rDChat(){
+  const all=loadChats().filter(c=>c.status==='new'||c.status==='open').sort((a,b)=>b.last-a.last);
+  $('#dChatCnt').textContent=all.length;
+  $('#dChatList').innerHTML=all.length?all.slice(0,3).map(c=>`<div class="req"><span class="ic">${svg('msg')}</span><div class="tx"><b>${esc(c.name)}</b><small>${esc(c.topic)} · ${ago(c.last)}</small></div><div class="ra">${c.prio?prioPill:''}${lcPill(c.status)}<button class="btn btn--sm" data-lc="${esc(c.id)}">Open</button></div></div>`).join(''):`<div class="empty"><b>No open chats</b>Handed-over chats will appear here.</div>`;
+  $$('#dChatList [data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));
+}
+addEventListener('storage',e=>{if(e.key!==STORE||!document.body.classList.contains('authed'))return;navCount();const v=(location.hash.match(/#\/(\w+)/)||[])[1];if(v==='chats')rChats();if(v==='dashboard'||!v)rDChat()});
+
+/* ---------- prompts (G3) ---------- */
+const PLACES={spin:{label:'Spin page',href:'/'},staff:{label:'Staff portal',href:'/staff/'},chats:{label:'Live chats',href:'/staff/#/chats'}};
+const SEEDPROMPTS=(()=>{const d=n=>NOW-n*864e5;
+const spinV1='You are the {project} assistant on the Thank You Spin page. Help {visitor_name} with codes, spinning and claiming prizes. Answer in one or two short, friendly sentences in UK English. If you can’t answer, say “I’ll pass this to the team”.';
+const spinV2=spinV1+' Some codes give two spins: the second spin replaces the first prize, so the visitor chooses which to keep.';
+const spinV3='You are the {project} assistant on the Thank You Spin page. Help {visitor_name} with codes, spinning and claiming prizes.\n\nRules:\n- Answer in one or two short, friendly sentences in UK English.\n- Some codes give two spins: the second spin replaces the first prize, so the visitor chooses which to keep.\n- Never promise a prize or reveal odds that aren’t shown on the page.\n- If you can’t answer, or the visitor asks for a person, say “I’ll pass this to the team” and hand over.\n- Team hours: {chat_hours}. Outside them, say the team will reply by email and in the chat.';
+const staffV1='You are the {project} assistant inside the staff portal. Help {staff_name} use the portal: generating and sending codes, spin requests, recurring spins, reward settings, odds and email templates. Give the exact menu path in one or two sentences. If you can’t answer, say “I’ll pass this to the team”.';
+const sumV1='Summarise this chat for the VTH team in 3 bullet points: what {visitor_name} needs, what the assistant already said, and anything urgent.\n\nTranscript:\n{transcript}';
+const sumV2='Summarise this chat for the VTH team in 3 bullet points: what {visitor_name} ({visitor_email}) needs, what the assistant already said, and anything urgent. Mark it Priority if it mentions a complaint, safeguarding or urgency.\n\nTranscript:\n{transcript}';
+return[
+ {id:'PR-1',name:'Live chat assistant (spin page)',feature:'Live chat',where:['spin'],status:'Live',versions:[{v:1,at:d(14),by:'Iliza',note:'Created',text:spinV1},{v:2,at:d(7),by:'Iliza',note:'Added the two-spin answer',text:spinV2},{v:3,at:d(0.2),by:'VTH Admin',note:'Hand over when asked for a person; office hours',text:spinV3}]},
+ {id:'PR-2',name:'Live chat assistant (staff portal)',feature:'Live chat',where:['staff'],status:'Live',versions:[{v:1,at:d(0.2),by:'VTH Admin',note:'Created',text:staffV1}]},
+ {id:'PR-3',name:'Handover summary for staff',feature:'Live chat handover',where:['chats'],status:'Live',versions:[{v:1,at:d(5),by:'Iliza',note:'Created',text:sumV1},{v:2,at:d(0.2),by:'VTH Admin',note:'Added email and Priority rule',text:sumV2}]}
+]})();
+function loadPrompts(){const st=getStore();if(!Array.isArray(st.prompts)){setStore({prompts:SEEDPROMPTS});return SEEDPROMPTS.slice()}return st.prompts}
+function savePrompt(p){const all=loadPrompts();const i=all.findIndex(x=>x.id===p.id);if(i>-1)all[i]=p;else all.unshift(p);setStore({prompts:all})}
+const curV=p=>p.versions[p.versions.length-1];
+const prPill=s=>`<span class="pill p-${s.toLowerCase()}">${s}</span>`;
+const varsOf=t=>[...new Set((t.match(/\{(\w+)\}/g)||[]))];
+const hlVars=t=>esc(t).replace(/\{(\w+)\}/g,'<mark>{$1}</mark>');
+const whereLinks=p=>p.where.map(k=>PLACES[k]).filter(Boolean);
+let prState={q:'',f:'',s:'',page:0};
+function rPrompts(){
+  const all=loadPrompts();
+  const feats=[...new Set(all.map(p=>p.feature))].sort();const fs=$('#prF');const keep=prState.f;
+  fs.innerHTML='<option value="">All features</option>'+feats.map(f=>`<option ${f===keep?'selected':''}>${esc(f)}</option>`).join('');
+  const q=prState.q.toLowerCase();
+  const list=all.filter(p=>(!prState.f||p.feature===prState.f)&&(!prState.s||p.status===prState.s)&&(!q||(p.name+' '+p.feature+' '+curV(p).text).toLowerCase().includes(q)));
+  const P=pageOf(list,prState.page);prState.page=P.pg;
+  drawPager($('#prFoot'),P.pg,P.pages,list.length,'prompts',n=>{prState.page=n;rPrompts()});
+  $('#prBody').innerHTML=list.length?P.rows.map(p=>{const v=curV(p);return`<tr><td><button class="rowbtn" data-pr="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(p.feature)}</td><td><span class="sm">${whereLinks(p).map(w=>esc(w.label)).join(', ')||'—'}</span></td><td><span class="tag">v${v.v}</span></td><td>${prPill(p.status)}</td><td><div class="sm">${ago(v.at)}</div><div class="sm">${esc(v.by)}</div></td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('prompt')}</div><b>No prompts found</b>Try a different search or filter.</div></td></tr>`;
+  $$('[data-pr]').forEach(b=>b.onclick=()=>promptModal(b.dataset.pr));
+}
+$('#prQ').oninput=e=>{prState.q=e.target.value;prState.page=0;rPrompts()};
+$('#prF').onchange=e=>{prState.f=e.target.value;prState.page=0;rPrompts()};
+$('#prS').onchange=e=>{prState.s=e.target.value;prState.page=0;rPrompts()};
+$('#prAdd').onclick=()=>editPrompt(null);
+function promptModal(id){
+  const p=loadPrompts().find(x=>x.id===id);if(!p)return;const v=curV(p),vars=varsOf(v.text);
+  openModal(`<span class="kick">${svg('prompt')}Prompt · v${v.v}</span><h2>${esc(p.name)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${prPill(p.status)}<span class="tag">${esc(p.feature)}</span></div>
+  <div class="mh">Where used</div><div style="display:flex;gap:14px;flex-wrap:wrap">${whereLinks(p).map(w=>`<a class="link" href="${w.href}" data-close>${esc(w.label)}${svg('arrow')}</a>`).join('')||'<span class="sm">Not used yet</span>'}</div>
+  <div class="mh">Prompt text</div><div class="ptxt">${hlVars(v.text)}</div>
+  <div class="mh">Variables</div><div>${vars.length?vars.map(x=>`<span class="vchip">${esc(x)}</span>`).join(''):'<span class="sm">None</span>'}</div>
+  <div class="mh">Version history</div><div class="tw" style="border:var(--bw) solid var(--ink);border-radius:14px"><table><thead><tr><th>Version</th><th>Date</th><th>Editor</th><th>What changed</th><th></th></tr></thead><tbody>${p.versions.slice().reverse().map(x=>`<tr><td><b>v${x.v}</b>${x===v?' <span class="pill p-live">Current</span>':''}</td><td class="sm">${fmtD(x.at)}</td><td>${esc(x.by)}</td><td>${esc(x.note)}</td><td style="text-align:right">${x===v?'':`<button class="btn btn--sm" data-rv="${x.v}">${svg('refresh')}Restore</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap"><button class="btn" id="prHide">${svg(p.status==='Hidden'?'eye':'eyeoff')}${p.status==='Hidden'?'Show':'Hide'}</button><button class="btn" id="prDup">${svg('copy')}Duplicate</button><button class="btn btn--violet" id="prEdit">${svg('edit')}Edit</button></div>`,true);
+  $('#prEdit').onclick=()=>editPrompt(p.id);
+  $('#prDup').onclick=()=>{const n={id:'PR-'+Date.now().toString(36).toUpperCase(),name:p.name+' (copy)',feature:p.feature,where:p.where.slice(),status:'Draft',versions:[{v:1,at:Date.now(),by:'VTH Admin',note:`Duplicated from ${p.name} v${v.v}`,text:v.text}]};savePrompt(n);logA('VTH Admin',`Duplicated the prompt “${esc(p.name)}” as a draft`,'settings');toast('Copy saved as a draft');rPrompts();promptModal(n.id)};
+  $('#prHide').onclick=()=>{if(p.status==='Hidden'){p.status=p.was||'Live';delete p.was}else{p.was=p.status;p.status='Hidden'}savePrompt(p);logA('VTH Admin',`${p.status==='Hidden'?'Hid':'Showed'} the prompt “${esc(p.name)}”`,'settings');toast(p.status==='Hidden'?'Prompt hidden':'Prompt shown');rPrompts();promptModal(p.id)};
+  $$('[data-rv]').forEach(b=>b.onclick=()=>{const k=+b.dataset.rv,old=p.versions.find(x=>x.v===k);confirmBox(`Restore v${k}?`,`This saves v${k}’s text as a new version (v${v.v+1}). Nothing is deleted.`,'Restore version','btn--violet',()=>{p.versions.push({v:v.v+1,at:Date.now(),by:'VTH Admin',note:`Restored v${k}`,text:old.text});savePrompt(p);logA('VTH Admin',`Restored v${k} of the prompt “${esc(p.name)}”`,'settings');toast(`Restored as v${v.v+1}`);rPrompts();setTimeout(()=>promptModal(p.id),50)})});
+}
+function editPrompt(id){
+  const p=id?loadPrompts().find(x=>x.id===id):null;const v=p?curV(p):null;
+  const feats=[...new Set(loadPrompts().map(x=>x.feature))];
+  openModal(`<span class="kick">${svg(p?'edit':'plus')}${p?'Edit prompt':'New prompt'}</span><h2>${p?esc(p.name):'Add a prompt'}</h2><p class="lead">${p?`Saving creates v${v.v+1}. The current version stays in the history.`:'Use {curly_brackets} for anything filled in when the prompt runs.'}</p>
+  <div class="mrow"><div><label class="f" for="peN">Name <em>*</em></label><input class="inp" id="peN" value="${p?esc(p.name):''}"></div><div><label class="f" for="peF">Feature <em>*</em></label><input class="inp" id="peF" list="peFl" value="${p?esc(p.feature):''}"><datalist id="peFl">${feats.map(f=>`<option value="${esc(f)}">`).join('')}</datalist></div></div>
+  <div class="mrow"><div><span class="f">Where used</span><div class="chkl">${Object.entries(PLACES).map(([k,w])=>`<label><input type="checkbox" value="${k}" data-pw ${p&&p.where.includes(k)?'checked':''}>${esc(w.label)}</label>`).join('')}</div></div><div style="flex:0 0 160px"><label class="f" for="peS">Status</label><select class="inp" id="peS"><option ${p&&(p.status==='Live'||p.was==='Live')?'selected':''}>Live</option><option ${!p||p.status==='Draft'?'selected':''}>Draft</option></select></div></div>
+  <label class="f" for="peT">Prompt text <em>*</em></label><textarea class="inp" id="peT" style="min-height:170px;font-family:var(--mono,ui-monospace,monospace);font-size:.85rem">${v?esc(v.text):''}</textarea>
+  ${p?'<label class="f" for="peC" style="margin-top:12px">What changed? <em>*</em></label><input class="inp" id="peC" placeholder="e.g. Shorter answers">':''}
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn btn--violet" id="peGo">${svg('check')}${p?'Save new version':'Add prompt'}</button></div>`,true);
+  $('#peGo').onclick=()=>{
+    const n=$('#peN').value.trim(),f=$('#peF').value.trim(),t=$('#peT').value.trim(),s=$('#peS').value,w=$$('[data-pw]').filter(x=>x.checked).map(x=>x.value);
+    if(!n){$('#peN').focus();return toast('Add a name')}if(!f){$('#peF').focus();return toast('Add the feature')}if(!t){$('#peT').focus();return toast('Add the prompt text')}
+    if(p){const c=$('#peC').value.trim();if(!c){$('#peC').focus();return toast('Say what changed')}
+      Object.assign(p,{name:n,feature:f,where:w});if(p.status==='Hidden')p.was=s;else p.status=s;p.versions.push({v:v.v+1,at:Date.now(),by:'VTH Admin',note:c,text:t});savePrompt(p);logA('VTH Admin',`Saved v${v.v+1} of the prompt “${esc(n)}”`,'settings');toast(`Saved as v${v.v+1}`);rPrompts();promptModal(p.id)}
+    else{const np={id:'PR-'+Date.now().toString(36).toUpperCase(),name:n,feature:f,where:w,status:s,versions:[{v:1,at:Date.now(),by:'VTH Admin',note:'Created',text:t}]};savePrompt(np);logA('VTH Admin',`Added the prompt “${esc(n)}”`,'settings');toast('Prompt added');prState={q:'',f:'',s:'',page:0};$('#prQ').value='';$('#prS').value='';rPrompts();promptModal(np.id)}
+  };
+}
+
 /* ---------- team ---------- */
 function rTeam(){
   $('#tBody').innerHTML=STAFF.map((s,i)=>`<tr><td><div style="display:flex;gap:11px;align-items:center"><span class="av" style="background:${s.bg}">${s.av}</span><div><div class="nm">${esc(s.n)} ${s.st==='invited'?'<span class="pill p-awaiting">Invited</span>':''}${i===0?' <span class="tag">You</span>':''}</div><div class="sm">${esc(s.e)}</div></div></div></td>
@@ -1267,5 +1446,7 @@ $('#bell').onclick=()=>{location.hash='#/activity'};
 /* ---------- boot ---------- */
 if(sessionStorage.getItem('vthStaff'))enter();
 </script>
+<script>window.VTHCHAT={ctx:'staff',user:()=>sessionStorage.getItem('vthStaff')?{name:'VTH Admin',email:'neil@vocationaltraininghub.com'}:null,avoid:['.view.on .tfoot .pager button','.ov.show .modal .btn','.ov.show .modal .ib']};</script>
+<script src="/chat.js" defer></script>
 </body>
 </html>
