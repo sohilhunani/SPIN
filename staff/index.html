@@ -373,6 +373,7 @@ td .sm{color:var(--muted);font-size:.78rem}
 .scrim{display:none}
 /* responsive */
 @media (max-width:1280px){.stats{grid-template-columns:repeat(3,1fr)}.rw{grid-template-columns:1fr 360px}.rlist{grid-template-columns:1fr}}
+.dgrid>*,.dgrid3>*{min-width:0}
 @media (max-width:1100px){.dgrid,.dgrid3,.em,.lgl,.tm{grid-template-columns:1fr}.feed{grid-template-columns:1fr}.how{grid-template-columns:1fr 1fr}.rw{grid-template-columns:1fr}.wp{position:static;max-width:440px}}
 @media (max-width:900px){
 #login{grid-template-columns:1fr}.lg-art{display:none}
@@ -935,7 +936,7 @@ function drawChart(b){
   const x=i=>pl+(b.length===1?0:i/(b.length-1))*(W-pl-pr),y=v=>pt+(1-v/top)*(H-pt-pb);
   const line=k=>{let d='';b.forEach((p,i)=>{const X=x(i),Y=y(p[k]);if(!i)d+=`M${X} ${Y}`;else{const X0=x(i-1),Y0=y(b[i-1][k]),cx=(X0+X)/2;d+=`C${cx} ${Y0} ${cx} ${Y} ${X} ${Y}`}});return d};
   let g='';for(let k=0;k<=4;k++){const v=top/4*k;g+=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`}
-  const step=Math.ceil(b.length/7);b.forEach((p,i)=>{if(i%step===0||i===b.length-1){const d=new Date(p.e);g+=`<text class="ax" x="${x(i)}" y="${H-6}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}});
+  const step=Math.ceil(b.length/7);b.forEach((p,i)=>{if((i%step===0&&b.length-1-i>=step)||i===b.length-1){const d=new Date(p.e);g+=`<text class="ax" x="${x(i)}" y="${H-6}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}});
   const li=line('iss'),lr=line('red');
   el.querySelector('svg')?.remove();
   el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Codes issued and redeemed per day, last ${b.length} days"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C4CF1" stop-opacity=".22"/><stop offset="1" stop-color="#6C4CF1" stop-opacity="0"/></linearGradient></defs>${g}<path d="${li}L${x(b.length-1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="url(#ga)"/><path d="${li}" fill="none" stroke="var(--c1)" stroke-width="2.5" stroke-linecap="round"/><path d="${lr}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-linecap="round"/><line id="xh" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3" opacity="0"/><circle id="d1" r="5.5" fill="var(--c1)" stroke="#fff" stroke-width="2.5" opacity="0"/><circle id="d2" r="5.5" fill="var(--c3)" stroke="#fff" stroke-width="2.5" opacity="0"/><rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" id="hit"/></svg>`);
