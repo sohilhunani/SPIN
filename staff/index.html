@@ -1322,7 +1322,7 @@ const lcPill=s=>`<span class="pill p-${s}">${LCS[s]}</span>`;
 const prioPill='<span class="pill p-prio">Priority</span>';
 let lcState={st:'',q:'',prio:'',where:'',page:0};
 function rChats(){
-  const all=loadChats().slice().sort((a,b)=>b.last-a.last);
+  const all=loadChats().slice().sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||b.last-a.last);
   $('#lcStats').innerHTML=Object.keys(LCS).map(k=>{const n=all.filter(c=>c.status===k).length;const ic={new:['bell','var(--yellow-l)'],open:['msg','var(--mint-l)'],waiting:['clock','var(--lav-2)'],closed:['check','#F1EFF6']}[k];return`<button class="card stat fb${lcState.st===k?' on':''}" data-lst="${k}" aria-pressed="${lcState.st===k}"><span class="ic" style="background:${ic[1]}">${svg(ic[0])}</span><div class="lbl">${LCS[k]}</div><div class="num">${n}</div></button>`}).join('');
   $$('[data-lst]').forEach(b=>b.onclick=()=>{lcState.st=lcState.st===b.dataset.lst?'':b.dataset.lst;lcState.page=0;rChats()});
   const q=lcState.q.toLowerCase();
@@ -1349,7 +1349,7 @@ function chatModal(id){
   $('#lcSend').onclick=()=>{const v=$('#lcR').value.trim();if(!v){$('#lcR').focus();return toast('Write a reply first')}c.msgs.push({f:'staff',t:v,by:'VTH Admin',at:Date.now()});c.last=Date.now();if(!c.who)c.who='VTH Admin';c.status='waiting';saveChat(c);logA('VTH Admin',`Replied to ${esc(c.name)}’s live chat`,'settings');toast('Reply sent to '+c.name);rChats();navCount();chatModal(c.id)};
 }
 function rDChat(){
-  const all=loadChats().filter(c=>c.status==='new'||c.status==='open').sort((a,b)=>b.last-a.last);
+  const all=loadChats().filter(c=>c.status==='new'||c.status==='open').sort((a,b)=>(b.prio?1:0)-(a.prio?1:0)||b.last-a.last);
   $('#dChatCnt').textContent=all.length;
   $('#dChatList').innerHTML=all.length?all.slice(0,3).map(c=>`<div class="req"><span class="ic">${svg('msg')}</span><div class="tx"><b>${esc(c.name)}</b><small>${esc(c.topic)} · ${ago(c.last)}</small></div><div class="ra">${c.prio?prioPill:''}${lcPill(c.status)}<button class="btn btn--sm" data-lc="${esc(c.id)}">Open</button></div></div>`).join(''):`<div class="empty"><b>No open chats</b>Handed-over chats will appear here.</div>`;
   $$('#dChatList [data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));

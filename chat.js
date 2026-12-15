@@ -27,7 +27,8 @@
     [/code|get one|request/i, 'Codes come from your VTH advisor. No code yet? Press “Request a code” under the code box and the team will email you one.'],
     [/spin|work|wheel|how/i, 'Enter your code, tick the box to agree to the Terms, then press SPIN. Every slice is a prize, hidden until the wheel lands on it.']
   ];
-  const PRIORITY = /urgent|complain|complaint|safeguard|unsafe|asap|emergency/i;
+  const PRIORITY = /urgent|emergency|asap|complain|safeguard|unsafe|danger|abuse|harm|hurt|neglect|worrying|worried about|disclos|child in my care|self.?harm|suicid|bully/i;
+  const DANGER = 'If anyone is in immediate danger, call 999.';
 
   /* ---------- state ---------- */
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null } catch (_) { return null } };
@@ -54,6 +55,8 @@
 .vc-h .av{width:36px;height:36px;border-radius:50%;background:var(--yellow,#FFD23F);color:var(--ink,#17142B);border:2px solid var(--ink,#17142B);display:grid;place-items:center;flex:none}
 .vc-h .av svg{width:18px;height:18px}
 .vc-h b{display:block;font:800 1rem/1.15 var(--display,system-ui,sans-serif)}
+.vc-h .pr{display:inline-block;margin-left:6px;vertical-align:2px;font:800 .66rem/1 var(--sans,system-ui);letter-spacing:.04em;text-transform:uppercase;background:var(--coral,#FF7A59);color:var(--ink,#17142B);border:1.5px solid var(--ink,#17142B);border-radius:999px;padding:3px 7px}
+.vc-h .pr[hidden]{display:none}
 .vc-h small{display:flex;align-items:center;gap:6px;font-size:.76rem;opacity:.92}
 .vc-h small i{width:8px;height:8px;border-radius:50%;background:var(--mint,#3DDC97);display:inline-block}
 .vc-h .bt{margin-left:auto;display:flex;gap:4px}
@@ -107,7 +110,7 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
   L.innerHTML = ic('chat') + '<span class="dot" aria-hidden="true"></span>';
   const P = document.createElement('div');
   P.className = 'vc-p'; P.hidden = true; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'false'); P.setAttribute('aria-labelledby', 'vcTitle');
-  P.innerHTML = `<div class="vc-h"><span class="av">${ic('bot')}</span><div><b id="vcTitle">${PROJECT} Assistant</b><small><i></i>AI assistant · a person can join</small></div>
+  P.innerHTML = `<div class="vc-h"><span class="av">${ic('bot')}</span><div><b id="vcTitle">${PROJECT} Assistant<span class="pr" id="vcPrio" hidden>Priority</span></b><small><i></i>AI assistant · a person can join</small></div>
     <div class="bt"><button type="button" data-vc="min" aria-label="Minimise chat">${ic('min')}</button><button type="button" data-vc="close" aria-label="Close chat">${ic('x')}</button></div></div>
     <div class="vc-m" id="vcMsgs" aria-live="polite"></div>
     <form class="vc-x" id="vcForm"><label class="vc-sr" for="vcIn">Type your message</label><textarea id="vcIn" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send message">${ic('send')}</button></form>`;
@@ -120,6 +123,7 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
   const allMsgs = () => { const r = rec(); return r ? r.msgs : S.msgs };
 
   function render() {
+    const R = rec(); P.querySelector('#vcPrio').hidden = !(S.prio || (R && R.prio));
     const msgs = allMsgs();
     const last = msgs[msgs.length - 1];
     M.innerHTML = msgs.map(m => m.f === 'sys' ? `<div class="vc-s">${esc(m.t)}</div>`
@@ -160,8 +164,14 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
   function ask(q) {
     q = q.trim(); if (!q) return;
     if (!S.topic) S.topic = q;
-    if (PRIORITY.test(q)) S.prio = true;
+    const urgent = PRIORITY.test(q), first = urgent && !S.prio;
+    if (urgent) S.prio = true;
     add('user', q);
+    if (urgent) { // Priority: hand to a person straight away, no AI answer
+      if (first) add('bot', 'This sounds important, so I’m passing you to a person now. ' + DANGER);
+      if (S.stage === 'ai') { S.topic = q; handover(q) }
+      return;
+    }
     if (S.stage === 'handed') return; // a person is handling it now
     if (S.stage === 'ask') return;    // waiting for name and email
     reply(q);
