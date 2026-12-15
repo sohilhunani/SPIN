@@ -39,7 +39,9 @@
   let S = load() || fresh();
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const inHours = () => { const d = new Date(), w = d.getDay(), h = d.getHours(); return w > 0 && w < 6 && h >= 9 && h < 17 };
+  const inHours = () => { // Mon–Fri 9–5, UK time (Europe/London)
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    const h = +p.hour; return !['Sat', 'Sun'].includes(p.weekday) && h >= 9 && h < 17 };
   const isPhone = () => innerWidth < 600;
 
   /* ---------- styles ---------- */
@@ -186,7 +188,7 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
     const id = 'LC-' + Date.now().toString(36).toUpperCase().slice(-6);
     const msgs = S.msgs.concat([
       { f: 'sys', t: `Handed over to the team · ${S.name}`, at: Date.now() },
-      { f: 'bot', t: `Thanks, ${S.name}. A member of the team will reply here.`, at: Date.now() + 1 }
+      { f: 'bot', t: `Thanks, ${S.name.split(/\s+/)[0]}. A member of the team will reply here.`, at: Date.now() + 1 }
     ]);
     if (!inHours()) msgs.push({ f: 'bot', t: 'We’re offline now; we’ll reply by email and here.', at: Date.now() + 2 });
     const store = getStore(), chats = store.chats || [];
