@@ -187,8 +187,8 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
       S.email = v; S.step = 'phone'; add('bot', 'And your phone number?'); return hint();
     }
     if (S.step === 'phone') {
-      const d = v.replace(/ /g, '');
-      if (!/^[\d ]+$/.test(v) || d.length < 10 || d.length > 13) return add('bot', 'Please type a phone number of 10 to 13 digits, using numbers and spaces only.');
+      const d = v.replace(/\D/g, ''); // count digits only; allow a leading +, spaces, brackets and dashes
+      if (!/^\+?[\d\s()\-]+$/.test(v) || d.length < 10 || d.length > 13) return add('bot', 'Please type a phone number of 10 to 13 digits. You can use +, spaces, brackets and dashes.');
       S.phone = v.replace(/\s+/g, ' '); S.step = null; connect(); hint();
     }
   }
