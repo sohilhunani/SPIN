@@ -84,6 +84,8 @@ h1 .squig{display:inline-block;color:var(--violet)}
 .field input::placeholder{color:var(--muted-l)}
 .codecard .btn{margin-top:14px}
 .note{display:flex;gap:10px;margin-top:12px;font-size:.8rem;color:var(--muted);line-height:1.45}
+.demo{margin-top:10px;padding:9px 12px;border:2px dashed var(--ink,#17142B);border-radius:12px;background:var(--yellow-l,#FFF6CC);font-size:.78rem;line-height:1.5;color:var(--ink,#17142B)}
+.demo b{font-weight:800}.demo button{font:700 .74rem/1 var(--mono,monospace);border:1.5px solid var(--ink,#17142B);background:#fff;color:var(--ink,#17142B);border-radius:7px;padding:3px 6px;margin:2px 1px;cursor:pointer}.demo button:hover{background:var(--ink,#17142B);color:#fff}
 .note svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--violet)}
 .note b{color:var(--ink)}
 .trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:2px dashed var(--lav-2);font-size:.78rem;font-weight:600;color:var(--muted)}
@@ -341,6 +343,7 @@ h1{margin-top:0}
 <div class="err" id="err" role="alert"><span data-i="alert"></span><span id="errMsg"></span></div>
 <button class="btn btn--coral btn--block" id="unlockBtn" type="submit"><span id="unlockTxt">Unlock my spin</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <p class="note"><span data-i="info"></span><span><b>One-time code.</b> Most codes give one spin. Some give two: a second spin replaces your first prize, so you choose which to keep.</span></p>
+<p class="demo" id="demoHint"><b>Demo:</b> any code in the VTH-XXXX-XXXX format works. Tap one to try it: <button type="button" data-demo="VTH-AB12-CD34">VTH-AB12-CD34</button> one spin · <button type="button" data-demo="VTH-AB12-CD32">VTH-AB12-CD32</button> two spins · <button type="button" data-demo="VTH-USED-0000">VTH-USED-0000</button> already used</p>
 <div class="trust"><span><span data-i="shield"></span>Protected by bot verification</span><span><span data-i="lock"></span>Secure &amp; private</span><span><span data-i="check"></span>Every spin wins</span></div>
 <div class="reqrow"><span>No code yet?</span><button type="button" class="btn btn--sm btn--yellow" id="reqBtn"><span data-i="mail"></span>Request a code</button></div>
 </form>
@@ -539,6 +542,7 @@ let r=Math.random()*TOTW,k=0;for(;k<N-1;k++){r-=PRIZES[k].w;if(r<0)break}
 return {reward:PRIZES[k],ref:genRef(),canRespin:state.used+1<state.spins,final:state.used+1>=state.spins};
 }
 const input=$('#code');
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{input.value=b.dataset.demo;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()});
 input.addEventListener('input',()=>{
 let v=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
 if(v.startsWith('VTH'))v=v.slice(3);

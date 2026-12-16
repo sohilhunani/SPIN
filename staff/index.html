@@ -575,7 +575,7 @@ main.main{padding:16px 16px 50px}
     <section class="view" id="v-requests">
       <div class="ph">
         <div><h1>Spin requests</h1><p>Clients who pressed “Request a code” on the spin page. Every new request is emailed to the team and listed here.</p></div>
-        <div class="acts"><button class="btn" id="reqTpl"><span data-i="mail"></span>Alert email template</button></div>
+        <div class="acts"><button class="btn" id="csvReq"><span data-i="download"></span>Export CSV</button><button class="btn" id="reqTpl"><span data-i="mail"></span>Alert email template</button></div>
       </div>
       <div class="reqnote"><span data-i="bell"></span><span>New requests are emailed to <b>neil@vocationaltraininghub.com</b> straight away. Press <b>Send code</b> to create and email their code in one step.</span></div>
       <div class="card">
@@ -588,7 +588,7 @@ main.main{padding:16px 16px 50px}
     <section class="view" id="v-chats">
       <div class="ph">
         <div><h1>Live chats</h1><p>Chats the assistant handed over to a person, from the spin page and this portal. Reply here and the visitor sees it in their chat.</p></div>
-        <div class="acts"><a class="btn" href="#/prompts"><span data-i="prompt"></span>Assistant prompt</a></div>
+        <div class="acts"><button class="btn" id="csvChats"><span data-i="download"></span>Export CSV</button><a class="btn" href="#/prompts"><span data-i="prompt"></span>Assistant prompt</a></div>
       </div>
       <div class="stats" id="lcStats" style="grid-template-columns:repeat(4,1fr)"></div>
       <div class="card">
@@ -659,6 +659,7 @@ main.main{padding:16px 16px 50px}
     <section class="view" id="v-prompts">
       <div class="ph">
         <div><h1>Prompts</h1><p>Every instruction the AI features use. Prompts are built in: you can edit, duplicate, hide or restore them. Editing saves a new version, so you can always go back.</p></div>
+        <div class="acts"><button class="btn" id="csvPrompts"><span data-i="download"></span>Export CSV</button></div>
               </div>
       <div class="card">
         <div class="filters">
@@ -1111,7 +1112,7 @@ function rReq(){
   const tabs=['new','sent','declined','all'];
   $('#qTabs').innerHTML=tabs.map(t=>`<button data-t="${t}" class="${qTab===t?'on':''}">${t==='all'?'All':STL[t]}<em>${t==='all'?REQS.length:REQS.filter(r=>r.status===t).length}</em></button>`).join('');
   $$('#qTabs button').forEach(b=>b.onclick=()=>{qTab=b.dataset.t;qPage=0;rReq()});
-  const list=REQS.filter(r=>qTab==='all'||r.status===qTab);
+  const list=REQS.filter(r=>qTab==='all'||r.status===qTab);qShown=list;
   const P=pageOf(list,qPage);qPage=P.pg;drawPager($('#qFoot'),P.pg,P.pages,list.length,'requests',n=>{qPage=n;rReq()});
   $('#qList').innerHTML=list.length?P.rows.map(reqRow).join(''):`<div class="empty"><div class="em" style="background:var(--yellow-l)">${svg('ticket')}</div><b>No requests here</b>When a client presses “Request a code” on the spin page, it shows up here.</div>`;
   bindReq();
@@ -1285,6 +1286,11 @@ function rAct(){
   const today=new Date().toDateString(),yest=new Date(Date.now()-DAY).toDateString();
   $('#aList').innerHTML=Object.entries(groups).map(([k,arr])=>`<div class="day">${k===today?'Today':k===yest?'Yesterday':new Date(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}<em>${arr.length}</em></div><div class="card">${arr.map(a=>{const[ic,bg]=ATY[a.type];return`<div class="al"><span class="ic" style="background:${bg}">${svg(ic)}</span><p><b>${esc(a.who)}</b> ${a.txt}</p><span class="tag" style="background:#fff">${ATL[a.type]}</span><time>${fmtT(a.at)}</time></div>`}).join('')}</div>`).join('')||`<div class="card"><div class="empty"><b>No activity yet</b></div></div>`;
 }
+var qShown=[],lcShown=[],prShown=[];
+const isoD=t=>t?new Date(t).toISOString():'';
+$('#csvReq').onclick=()=>download('vth-spin-requests.csv',[['Name','Organisation','Email','Message','Status','Code','Requested'],...qShown.map(r=>[r.name,r.org,r.email,r.msg,STL[r.status]||r.status,r.code,isoD(r.at)])]);
+$('#csvChats').onclick=()=>download('vth-live-chats.csv',[['ID','Name','Email','Phone','User','Page','Topic','Priority','Status','Assigned to','Started','Last message'],...lcShown.map(c=>[c.id,c.name,c.email,c.phone,uType(c),c.where,c.topic,c.prio?'Yes':'No',LCS[c.status]||c.status,c.who,isoD(c.at),isoD(c.last)])]);
+$('#csvPrompts').onclick=()=>download('vth-prompts.csv',[['ID','Name','Feature','Status','Version','Prompt'],...prShown.map(p=>[p.id,p.name,p.feature,p.status,'v'+p.versions.length,curV(p).text])]);
 $('#csvAct').onclick=()=>download('vth-activity-log.csv',[['When','Who','Type','Event'],...ACT.filter(a=>aTab==='all'||a.type===aTab).sort((a,b)=>b.at-a.at).map(a=>[new Date(a.at).toISOString(),a.who,ATL[a.type],a.txt.replace(/<[^>]+>/g,'')])]);
 
 /* ---------- legal ---------- */
@@ -1310,12 +1316,12 @@ $('#lPub').onclick=()=>{Object.assign(LEGAL[lKey],{title:$('#lTitle').value,body
 /* ---------- live chats (G2) ---------- */
 const LCS={new:'New',open:'Open',waiting:'Waiting',closed:'Closed'};
 const SEEDCHATS=(()=>{const m=(f,t,mins,by)=>({f,t,at:NOW-mins*6e4,...(by?{by}:{})});return[
- {id:'LC-4K2P9A',name:'Megan Scott',email:'megan.scott@brightpath.co.uk',where:'Spin page',topic:'My code says it’s already used',prio:false,status:'new',who:'',at:NOW-42*6e4,last:NOW-40*6e4,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',43),m('user','My code says it’s already used but I haven’t spun yet',42),m('bot','Each code works once. If yours says it’s used or expired, press “Talk to a person” and the team will check it for you.',42),m('user','Talk to a person',41),m('sys','Handed over to the team · Megan Scott',40),m('bot','Thanks, Megan. A member of the team will reply here.',40)]},
- {id:'LC-7H1QX3',name:'Daniel Okafor',email:'d.okafor@northgatecare.com',where:'Spin page',topic:'Urgent: prize voucher not arrived',prio:true,status:'open',who:'Jaz',at:NOW-5*3600e3,last:NOW-4.6*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',301),m('user','Urgent: I accepted my prize 2 weeks ago and the voucher hasn’t arrived',300),m('bot','I’m not sure about that one. I’ll pass this to the team.',300),m('sys','Handed over to the team · Daniel Okafor',299),m('bot','Thanks, Daniel. A member of the team will reply here.',299),m('staff','Hi Daniel, sorry about that. Can you send me your reference number so I can chase it?',280,'Jaz')]},
- {id:'LC-2M8ZRT',name:'Priya Shah',email:'priya@northgatecare.com',where:'Spin page',topic:'Can I swap my prize?',prio:false,status:'waiting',who:'Hannah Clarke',at:NOW-26*3600e3,last:NOW-25*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',1561),m('user','Can I swap my prize for a different one?',1560),m('bot','I’m not sure about that one. I’ll pass this to the team.',1560),m('sys','Handed over to the team · Priya Shah',1559),m('bot','Thanks, Priya. A member of the team will reply here.',1559),m('staff','Hi Priya, prizes can’t be swapped, but your advisor can tell you about other offers. Shall I ask them to call you?',1500,'Hannah Clarke')]},
- {id:'LC-9C5WLD',name:'Tom Okafor',email:'tom@apexlogistics.com',where:'Spin page',topic:'How do I claim my prize?',prio:false,status:'closed',who:'Jaz',at:NOW-3*864e5,last:NOW-2.9*864e5,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',4321),m('user','Talk to a person',4320),m('bot','Of course. So the team can reply, what’s your name and email?',4320),m('sys','Handed over to the team · Tom Okafor',4319),m('bot','Thanks, Tom. A member of the team will reply here.',4319),m('user','Where do I claim my prize?',4318),m('staff','Hi Tom, press Accept after your spin and you’ll get a reference number by email. We’ll be in touch to arrange it.',4200,'Jaz'),m('user','Got it, thanks!',4190)]}
+ {id:'LC-4K2P9A',name:'Megan Scott',email:'megan.scott@brightpath.co.uk',phone:'07700 900461',where:'Spin page',topic:'My code says it’s already used',prio:false,status:'new',who:'',at:NOW-42*6e4,last:NOW-40*6e4,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',43),m('user','My code says it’s already used but I haven’t spun yet',42),m('bot','Each code works once. If yours says it’s used or expired, press “Talk to a person” and the team will check it for you.',42),m('user','Talk to a person',41),m('sys','Handed over to the team · Megan Scott',40),m('bot','Thanks, Megan. A member of the team will reply here.',40)]},
+ {id:'LC-7H1QX3',name:'Daniel Okafor',email:'d.okafor@northgatecare.com',phone:'07700 900128',where:'Spin page',topic:'Urgent: prize voucher not arrived',prio:true,status:'open',who:'Jaz',at:NOW-5*3600e3,last:NOW-4.6*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',301),m('user','Urgent: I accepted my prize 2 weeks ago and the voucher hasn’t arrived',300),m('bot','I’m not sure about that one. I’ll pass this to the team.',300),m('sys','Handed over to the team · Daniel Okafor',299),m('bot','Thanks, Daniel. A member of the team will reply here.',299),m('staff','Hi Daniel, sorry about that. Can you send me your reference number so I can chase it?',280,'Jaz')]},
+ {id:'LC-2M8ZRT',name:'Priya Shah',email:'priya@northgatecare.com',phone:'0161 496 0732',where:'Spin page',topic:'Can I swap my prize?',prio:false,status:'waiting',who:'Hannah Clarke',at:NOW-26*3600e3,last:NOW-25*3600e3,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',1561),m('user','Can I swap my prize for a different one?',1560),m('bot','I’m not sure about that one. I’ll pass this to the team.',1560),m('sys','Handed over to the team · Priya Shah',1559),m('bot','Thanks, Priya. A member of the team will reply here.',1559),m('staff','Hi Priya, prizes can’t be swapped, but your advisor can tell you about other offers. Shall I ask them to call you?',1500,'Hannah Clarke')]},
+ {id:'LC-9C5WLD',name:'Tom Okafor',email:'tom@apexlogistics.com',phone:'07700 900583',where:'Spin page',topic:'How do I claim my prize?',prio:false,status:'closed',who:'Jaz',at:NOW-3*864e5,last:NOW-2.9*864e5,msgs:[m('bot','Hi! I’m the VTH Spin assistant. How can I help?',4321),m('user','Talk to a person',4320),m('bot','Of course. So the team can reply, what’s your name and email?',4320),m('sys','Handed over to the team · Tom Okafor',4319),m('bot','Thanks, Tom. A member of the team will reply here.',4319),m('user','Where do I claim my prize?',4318),m('staff','Hi Tom, press Accept after your spin and you’ll get a reference number by email. We’ll be in touch to arrange it.',4200,'Jaz'),m('user','Got it, thanks!',4190)]}
 ]})();
-function loadChats(){const st=getStore();if(!st.chatSeed){const all=(Array.isArray(st.chats)?st.chats:[]).concat(SEEDCHATS);setStore({chats:all,chatSeed:1});return all}return st.chats||[]}
+function loadChats(){const st=getStore();if(!st.chatSeed){const all=(Array.isArray(st.chats)?st.chats:[]).concat(SEEDCHATS);setStore({chats:all,chatSeed:1});return all}const ph=Object.fromEntries(SEEDCHATS.map(c=>[c.id,c.phone]));return (st.chats||[]).map(c=>c.phone||!ph[c.id]?c:{...c,phone:ph[c.id]})}
 function saveChat(c){const all=loadChats();const i=all.findIndex(x=>x.id===c.id);if(i>-1)all[i]=c;else all.unshift(c);setStore({chats:all})}
 const lcPill=s=>`<span class="pill p-${s}">${LCS[s]}</span>`;
 const prioPill='<span class="pill p-prio">Priority</span>';
@@ -1327,10 +1333,10 @@ function rChats(){
   $('#lcStats').innerHTML=Object.keys(LCS).map(k=>{const n=all.filter(c=>c.status===k).length;const ic={new:['bell','var(--yellow-l)'],open:['msg','var(--mint-l)'],waiting:['clock','var(--lav-2)'],closed:['check','#F1EFF6']}[k];return`<button class="card stat fb${lcState.st===k?' on':''}" data-lst="${k}" aria-pressed="${lcState.st===k}"><span class="ic" style="background:${ic[1]}">${svg(ic[0])}</span><div class="lbl">${LCS[k]}</div><div class="num">${n}</div></button>`}).join('');
   $$('[data-lst]').forEach(b=>b.onclick=()=>{lcState.st=lcState.st===b.dataset.lst?'':b.dataset.lst;lcState.page=0;rChats()});
   const q=lcState.q.toLowerCase();
-  const list=all.filter(c=>(!lcState.st||c.status===lcState.st)&&(!lcState.prio||c.prio)&&(!lcState.where||c.where===lcState.where)&&(!q||(c.name+' '+c.email+' '+c.topic).toLowerCase().includes(q)));
+  const list=all.filter(c=>(!lcState.st||c.status===lcState.st)&&(!lcState.prio||c.prio)&&(!lcState.where||c.where===lcState.where)&&(!q||(c.name+' '+c.email+' '+(c.phone||'')+' '+c.topic).toLowerCase().includes(q)));lcShown=list;
   const P=pageOf(list,lcState.page);lcState.page=P.pg;
   drawPager($('#lcFoot'),P.pg,P.pages,list.length,'chats',n=>{lcState.page=n;rChats()});
-  $('#lcBody').innerHTML=list.length?P.rows.map(c=>{const lm=c.msgs[c.msgs.length-1]||{};return`<tr><td><button class="rowbtn" data-lc="${esc(c.id)}">${esc(c.name)}</button><div class="sm">${esc(c.email)}</div></td><td><div style="max-width:260px">${esc(c.topic)}</div>${c.prio?prioPill:''}</td><td>${typeTag(c)}<div class="sm" style="margin-top:4px">${esc(c.where)}</div></td><td>${c.who?esc(c.who):'<span class="sm">Unassigned</span>'}</td><td><div class="sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lm.t||'')}</div><div class="sm">${ago(c.last)}</div></td><td>${lcPill(c.status)}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('msg')}</div><b>No chats here</b>When the assistant hands a chat to a person, it shows up here.</div></td></tr>`;
+  $('#lcBody').innerHTML=list.length?P.rows.map(c=>{const lm=c.msgs[c.msgs.length-1]||{};return`<tr><td><button class="rowbtn" data-lc="${esc(c.id)}">${esc(c.name)}</button><div class="sm">${esc(c.email)}</div>${c.phone?`<div class="sm">${esc(c.phone)}</div>`:''}</td><td><div style="max-width:260px">${esc(c.topic)}</div>${c.prio?prioPill:''}</td><td>${typeTag(c)}<div class="sm" style="margin-top:4px">${esc(c.where)}</div></td><td>${c.who?esc(c.who):'<span class="sm">Unassigned</span>'}</td><td><div class="sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lm.t||'')}</div><div class="sm">${ago(c.last)}</div></td><td>${lcPill(c.status)}</td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('msg')}</div><b>No chats here</b>When the assistant hands a chat to a person, it shows up here.</div></td></tr>`;
   $$('[data-lc]').forEach(b=>b.onclick=()=>chatModal(b.dataset.lc));
 }
 $('#lcQ').oninput=e=>{lcState.q=e.target.value;lcState.page=0;rChats()};
@@ -1339,7 +1345,7 @@ $('#lcWhere').onchange=e=>{lcState.where=e.target.value;lcState.page=0;rChats()}
 function chatModal(id){
   const c=loadChats().find(x=>x.id===id);if(!c)return;
   const lab={user:c.name,bot:'Assistant',staff:''};
-  openModal(`<span class="kick">${svg('msg')}Live chat · ${esc(c.id)}</span><h2>${esc(c.name)}</h2><p class="lead" style="margin-bottom:6px">${esc(c.email)} · ${esc(c.where)} · started ${ago(c.at)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${lcPill(c.status)}${c.prio?prioPill:''}${typeTag(c)}<span class="tag">${esc(c.topic)}</span></div>
+  openModal(`<span class="kick">${svg('msg')}Live chat · ${esc(c.id)}</span><h2>${esc(c.name)}</h2><p class="lead" style="margin-bottom:6px">${esc(c.email)}${c.phone?' · '+esc(c.phone):''} · ${esc(c.where)} · started ${ago(c.at)}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${lcPill(c.status)}${c.prio?prioPill:''}${typeTag(c)}<span class="tag">${esc(c.topic)}</span></div>
   <div class="cvx" id="lcT">${c.msgs.map(m=>m.f==='sys'?`<div class="sys">${esc(m.t)}</div>`:`<div class="b ${m.f}"><small>${esc(m.f==='staff'?(m.by||'VTH team'):lab[m.f])}</small>${esc(m.t)}</div>`).join('')}</div>
   <div class="mrow"><div><label class="f" for="lcWho">Assign to</label><select class="inp" id="lcWho"><option value="">Unassigned</option>${STAFF.filter(s=>s.st!=='invited').map(s=>`<option ${c.who===s.n?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div><div><label class="f" for="lcSt">Status</label><select class="inp" id="lcSt">${Object.keys(LCS).map(k=>`<option value="${k}" ${c.status===k?'selected':''}>${LCS[k]}</option>`).join('')}</select></div></div>
   <label class="f" for="lcR">Reply</label><textarea class="inp" id="lcR" style="min-height:90px" placeholder="Write a reply. ${esc(c.name.split(' ')[0])} sees it in their chat."></textarea>
@@ -1384,7 +1390,7 @@ function rPrompts(){
   const feats=[...new Set(all.map(p=>p.feature))].sort();const fs=$('#prF');const keep=prState.f;
   fs.innerHTML='<option value="">All features</option>'+feats.map(f=>`<option ${f===keep?'selected':''}>${esc(f)}</option>`).join('');
   const q=prState.q.toLowerCase();
-  const list=all.filter(p=>(!prState.f||p.feature===prState.f)&&(!prState.s||p.status===prState.s)&&(!q||(p.name+' '+p.feature+' '+curV(p).text).toLowerCase().includes(q)));
+  const list=all.filter(p=>(!prState.f||p.feature===prState.f)&&(!prState.s||p.status===prState.s)&&(!q||(p.name+' '+p.feature+' '+curV(p).text).toLowerCase().includes(q)));prShown=list;
   const P=pageOf(list,prState.page);prState.page=P.pg;
   drawPager($('#prFoot'),P.pg,P.pages,list.length,'prompts',n=>{prState.page=n;rPrompts()});
   $('#prBody').innerHTML=list.length?P.rows.map(p=>{const v=curV(p);return`<tr><td><button class="rowbtn" data-pr="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(p.feature)}</td><td><span class="sm">${whereLinks(p).map(w=>esc(w.label)).join(', ')||'—'}</span></td><td><span class="tag">v${v.v}</span></td><td>${prPill(p.status)}</td><td><div class="sm">${ago(v.at)}</div><div class="sm">${esc(v.by)}</div></td></tr>`}).join(''):`<tr><td colspan="6"><div class="empty"><div class="em" style="background:var(--lav-2)">${svg('prompt')}</div><b>No prompts found</b>Try a different search or filter.</div></td></tr>`;

@@ -35,7 +35,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (_) {} };
   const getStore = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {} } catch (_) { return {} } };
   const setStore = p => { try { localStorage.setItem(STORE, JSON.stringify(Object.assign(getStore(), p))) } catch (_) {} };
-  const fresh = () => ({ open: false, stage: 'ai', msgs: [{ f: 'bot', t: `Hi! I’m the ${PROJECT} assistant. How can I help?`, at: Date.now(), chips: true }], hand: null, name: '', email: '', topic: '', prio: false });
+  const fresh = () => ({ open: false, stage: 'ai', msgs: [{ f: 'bot', t: `Hi! I’m the ${PROJECT} assistant. How can I help?`, at: Date.now(), chips: true }], hand: null, name: '', email: '', phone: '', step: null, topic: '', prio: false });
   let S = load() || fresh();
 
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -131,18 +131,9 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
     M.innerHTML = msgs.map(m => m.f === 'sys' ? `<div class="vc-s">${esc(m.t)}</div>`
       : `<div class="vc-b ${m.f}">${m.f === 'staff' ? `<span class="who">${esc(m.by || 'VTH team')}</span>` : ''}${esc(m.t)}</div>`).join('')
       + (S.stage === 'ai' && last && last.chips && !typing ? `<div class="vc-c">${TOPICS.map(t => `<button type="button" data-q="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="p" data-person>Talk to a person</button></div>` : '')
-      + (S.stage === 'ask' ? `<form class="vc-f" id="vcAsk" novalidate><label for="vcN">Your name</label><input id="vcN" autocomplete="name" value="${esc(S.name)}"><label for="vcE">Email address</label><input id="vcE" type="email" autocomplete="email" value="${esc(S.email)}"><div class="err" id="vcErr" role="alert"></div><button class="vc-btn" type="submit">Connect me to the team</button></form>` : '')
       + (typing ? '<div class="vc-t" aria-label="Assistant is typing"><i></i><i></i><i></i></div>' : '');
     M.querySelectorAll('[data-q]').forEach(b => b.onclick = () => ask(b.dataset.q));
     const pb = M.querySelector('[data-person]'); if (pb) pb.onclick = () => { add('user', 'Talk to a person'); handover('Talk to a person') };
-    const f = M.querySelector('#vcAsk');
-    if (f) f.onsubmit = e => {
-      e.preventDefault();
-      const n = f.querySelector('#vcN').value.trim(), em = f.querySelector('#vcE').value.trim(), er = f.querySelector('#vcErr');
-      if (!n) { er.textContent = 'Please add your name.'; return f.querySelector('#vcN').focus() }
-      if (!/^\S+@\S+\.\S+$/.test(em)) { er.textContent = 'Please add a valid email address.'; return f.querySelector('#vcE').focus() }
-      S.name = n; S.email = em; connect();
-    };
     M.scrollTop = M.scrollHeight;
   }
   function add(f, t, extra) {
@@ -165,6 +156,7 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
   }
   function ask(q) {
     q = q.trim(); if (!q) return;
+    if (S.stage === 'ask') { add('user', q); return answer(q) } // name, email, phone: one at a time
     if (!S.topic) S.topic = q;
     const urgent = PRIORITY.test(q), first = urgent && !S.prio;
     if (urgent) S.prio = true;
@@ -175,14 +167,30 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
       return;
     }
     if (S.stage === 'handed') return; // a person is handling it now
-    if (S.stage === 'ask') return;    // waiting for name and email
     reply(q);
   }
   function handover(q) {
     if (q && q !== 'Talk to a person') S.topic = q; else if (!S.topic || S.topic === 'Talk to a person') S.topic = (S.msgs.filter(m => m.f === 'user' && m.t !== 'Talk to a person').map(m => m.t)[0] || 'General question');
     const U = typeof CFG.user === 'function' ? CFG.user() : CFG.user;
     if (U && U.email) { S.name = U.name; S.email = U.email; connect() }
-    else { S.stage = 'ask'; add('bot', 'Of course. So the team can reply, what’s your name and email?'); setTimeout(() => { const n = M.querySelector('#vcN'); n && n.focus() }, 30) }
+    else { S.stage = 'ask'; S.step = 'name'; add('bot', 'Of course. So the team can reply, what’s your name?'); hint(); setTimeout(() => IN.focus(), 30) }
+  }
+  const STEP_HINT = { name: 'Type your name…', email: 'Type your email address…', phone: 'Type your phone number…' };
+  function hint() { IN.placeholder = S.stage === 'ask' ? STEP_HINT[S.step] : 'Type your message…'; IN.setAttribute('inputmode', S.stage === 'ask' && S.step === 'phone' ? 'tel' : S.stage === 'ask' && S.step === 'email' ? 'email' : 'text') }
+  function answer(v) {
+    if (S.step === 'name') {
+      if (v.replace(/[^\p{L}]/gu, '').length < 2) return add('bot', 'Please type your name so the team knows who they’re talking to.');
+      S.name = v.replace(/\s+/g, ' '); S.step = 'email'; add('bot', `Thanks, ${S.name.split(' ')[0]}. What’s your email address?`); return hint();
+    }
+    if (S.step === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return add('bot', 'That doesn’t look like an email address. Please type it like name@example.com.');
+      S.email = v; S.step = 'phone'; add('bot', 'And your phone number?'); return hint();
+    }
+    if (S.step === 'phone') {
+      const d = v.replace(/ /g, '');
+      if (!/^[\d ]+$/.test(v) || d.length < 10 || d.length > 13) return add('bot', 'Please type a phone number of 10 to 13 digits, using numbers and spaces only.');
+      S.phone = v.replace(/\s+/g, ' '); S.step = null; connect(); hint();
+    }
   }
   function connect() {
     const id = 'LC-' + Date.now().toString(36).toUpperCase().slice(-6);
@@ -192,14 +200,14 @@ html.vc-lock,html.vc-lock body{overflow:hidden}
     ]);
     if (!inHours()) msgs.push({ f: 'bot', t: 'We’re offline now; we’ll reply by email and here.', at: Date.now() + 2 });
     const store = getStore(), chats = store.chats || [];
-    chats.unshift({ id, name: S.name, email: S.email, ctx: CTX, type: CTX === 'staff' ? 'Staff' : 'Visitor', where: CTX === 'staff' ? 'Staff portal' : 'Spin page', topic: S.topic || 'General question', prio: S.prio || msgs.some(m => m.f === 'user' && PRIORITY.test(m.t)), status: 'new', who: '', at: Date.now() - 1, last: Date.now(), msgs });
+    chats.unshift({ id, name: S.name, email: S.email, phone: S.phone || '', ctx: CTX, type: CTX === 'staff' ? 'Staff' : 'Visitor', where: CTX === 'staff' ? 'Staff portal' : 'Spin page', topic: S.topic || 'General question', prio: S.prio || msgs.some(m => m.f === 'user' && PRIORITY.test(m.t)), status: 'new', who: '', at: Date.now() - 1, last: Date.now(), msgs });
     setStore({ chats });
     S.stage = 'handed'; S.hand = id; S.msgs = []; save(); render();
   }
 
   /* ---------- open / close ---------- */
   function lock(on) { document.documentElement.classList.toggle('vc-lock', on && isPhone()) }
-  function open() { S.open = true; save(); P.hidden = false; L.hidden = true; L.setAttribute('aria-expanded', 'true'); lock(true); render(); setTimeout(() => (M.querySelector('#vcN') || IN).focus(), 30) }
+  function open() { S.open = true; save(); P.hidden = false; L.hidden = true; L.setAttribute('aria-expanded', 'true'); lock(true); render(); hint(); setTimeout(() => IN.focus(), 30) }
   function hide(reset) { S.open = false; if (reset) S = fresh(); save(); P.hidden = true; L.hidden = false; L.setAttribute('aria-expanded', 'false'); lock(false); place(); L.focus() }
   L.onclick = open;
   P.querySelector('[data-vc="min"]').onclick = () => hide(false);
